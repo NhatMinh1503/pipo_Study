@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/common/page-header";
 import { StatCard } from "@/components/common/stat-card";
 import { VerdictBadge } from "@/components/lessons/verdict-badge";
+import { MascotCue } from "@/components/mascot/mascot-cue";
 import { Button } from "@/components/ui/button";
 import { scoreLesson } from "@/lib/scoring";
 import { createClient } from "@/lib/supabase/server";
@@ -30,6 +31,7 @@ export async function ResultLoader({ params }: { params: Promise<{ id: string }>
 
   return (
     <>
+      <MascotCue event="celebrate" />
       <PageHeader
         title={score.perfect ? t("titlePerfect") : t("title")}
         description={workspace.title}

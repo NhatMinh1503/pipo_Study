@@ -4,8 +4,10 @@ import { useState } from "react";
 
 import { ApiError } from "@/lib/api/http";
 import { useVerifyTranslation } from "@/lib/api/use-verify-translation";
-import type { VerifyTranslationResponse } from "@/lib/schemas/translation";
 import type { LessonWorkspace, WorkspaceSentence } from "@/lib/lessons/workspace";
+import type { ShibaEvent } from "@/lib/mascot/shiba-machine";
+import type { Verdict, VerifyTranslationResponse } from "@/lib/schemas/translation";
+import { mascotReact } from "@/lib/stores/mascot";
 
 export type SentenceStatus = "done" | "current" | "locked";
 
@@ -20,6 +22,13 @@ const ERROR_KEYS: Record<string, string> = {
   AI_UNAVAILABLE: "translate.errors.unavailable",
   AI_BAD_REQUEST: "translate.errors.unavailable",
   NETWORK: "translate.errors.network",
+};
+
+/** How the corner mascot answers each grade. */
+const VERDICT_EVENT: Record<Verdict, ShibaEvent> = {
+  exact: "correct",
+  acceptable: "acceptable",
+  incorrect: "incorrect",
 };
 
 /**
@@ -75,6 +84,7 @@ export function useTranslateSession(workspace: LessonWorkspace) {
             ),
           );
           if (result.sentenceCompleted) setReviewingId(current.id);
+          mascotReact(VERDICT_EVENT[result.verdict]);
         },
         // AI failures are not counted as attempts; the learner just tries again
         onError: (error) => {

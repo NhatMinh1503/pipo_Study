@@ -11,6 +11,7 @@ import { BREAK_MINUTES, formatClock, progress, remainingMs } from "@/lib/pomodor
 import { notifyUser } from "@/lib/pwa/notify";
 import type { TreeSpecies } from "@/lib/garden/growth";
 import type { SessionTree } from "@/lib/pomodoro/grow";
+import { mascotReact } from "@/lib/stores/mascot";
 import { usePomodoroStore } from "@/lib/stores/pomodoro";
 
 import { abandonFocus, completeFocus, startFocus } from "../_lib/actions";
@@ -54,6 +55,7 @@ export function usePomodoro() {
     void completeFocus(sessionId).then((result) => {
       if (result.status === "completed") {
         setLastReward(result.coins);
+        mascotReact("reward");
         toast.success(t("rewardToast", { coins: result.coins }));
         notify(t("focusDoneTitle"), t("rewardToast", { coins: result.coins }));
         usePomodoroStore.getState().startBreak(BREAK_MINUTES);
