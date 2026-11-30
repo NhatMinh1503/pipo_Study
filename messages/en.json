@@ -1058,5 +1058,19 @@
     "install": "Install app",
     "ios": "On iPhone/iPad: tap Share in Safari → \"Add to Home Screen\".",
     "other": "Open your browser menu and choose \"Install app\" or \"Add to Home screen\"."
+  },
+  "mascot": {
+    "open": "Shiba — tap to visit the garden",
+    "say": {
+      "greet": "Woof! Come play in the garden?",
+      "correct": "Spot on! Woof woof!",
+      "acceptable": "Got it! Try a more natural wording.",
+      "incorrect": "No worries, check the hint and try again.",
+      "reward": "A reward! Let's celebrate!",
+      "flashcard": "Nom nom, one more word!",
+      "celebrate": "Lesson done! You're amazing!"
+    },
+    "settingLabel": "Show the Shiba",
+    "settingHint": "The corner mascot that reacts while you study."
   }
 }

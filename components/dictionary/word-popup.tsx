@@ -19,6 +19,7 @@ import { hasKanji } from "@/lib/nlp/kana";
 import type { Token } from "@/lib/nlp/token";
 import type { LearningLanguage } from "@/lib/schemas/common";
 import type { EnglishEntry } from "@/lib/schemas/dictionary";
+import { mascotReact } from "@/lib/stores/mascot";
 import { addToNotebook } from "@/server/actions/notebook";
 
 export interface WordContext {
@@ -74,6 +75,7 @@ export function WordPopup({ context }: { context: WordContext }) {
       });
       if (result.ok) {
         setSaved(true);
+        mascotReact("flashcard");
         toast.success(t("saved"));
       } else if (result.error === "notebook.alreadySaved") {
         setSaved(true);

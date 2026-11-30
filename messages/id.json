@@ -1058,5 +1058,19 @@
     "install": "Pasang aplikasi",
     "ios": "Di iPhone/iPad: ketuk Bagikan di Safari → \"Tambah ke Layar Utama\".",
     "other": "Buka menu browser dan pilih \"Instal aplikasi\" atau \"Tambahkan ke layar utama\"."
+  },
+  "mascot": {
+    "open": "Shiba — ketuk untuk ke kebun",
+    "say": {
+      "greet": "Guk! Main di kebun yuk?",
+      "correct": "Tepat sekali! Guk guk!",
+      "acceptable": "Sudah benar! Coba kalimat yang lebih alami.",
+      "incorrect": "Tidak apa-apa, lihat petunjuk lalu coba lagi.",
+      "reward": "Dapat hadiah! Ayo rayakan!",
+      "flashcard": "Nyam nyam, satu kata baru!",
+      "celebrate": "Pelajaran selesai! Hebat!"
+    },
+    "settingLabel": "Tampilkan Shiba",
+    "settingHint": "Maskot di pojok layar yang bereaksi saat kamu belajar."
   }
 }

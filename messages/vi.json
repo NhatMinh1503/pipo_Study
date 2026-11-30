@@ -1058,5 +1058,19 @@
     "install": "Cài ứng dụng",
     "ios": "Trên iPhone/iPad: bấm nút Chia sẻ trong Safari → \"Thêm vào MH chính\".",
     "other": "Mở menu trình duyệt và chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\"."
+  },
+  "mascot": {
+    "open": "Bé Shiba — bấm để vào vườn",
+    "say": {
+      "greet": "Gâu! Chơi với mình trong vườn nhé?",
+      "correct": "Chuẩn luôn! Gâu gâu!",
+      "acceptable": "Đúng ý rồi, thử nói tự nhiên hơn nhé!",
+      "incorrect": "Không sao, xem gợi ý rồi thử lại nha.",
+      "reward": "Có thưởng! Ăn mừng thôi!",
+      "flashcard": "Măm măm, thêm một từ mới!",
+      "celebrate": "Xong cả bài rồi! Giỏi quá!"
+    },
+    "settingLabel": "Hiện bé Shiba",
+    "settingHint": "Linh vật ở góc màn hình, phản ứng khi bạn học."
   }
 }

@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { QueryProvider } from "@/components/layout/query-provider";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { MascotDock } from "@/components/mascot/mascot-dock";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { HeaderUserMenu } from "./_components/header-user-menu";
@@ -40,6 +41,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         </div>
         <MobileNav />
         <LevelUpNotifier />
+        <MascotDock />
       </div>
     </QueryProvider>
   );

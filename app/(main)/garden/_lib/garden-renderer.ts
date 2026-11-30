@@ -56,6 +56,7 @@ import type { SceneModel } from "@/lib/garden/scene-model";
 
 import { ParticleLayer, ShapeBook } from "./pets/particles";
 import { createPetView, type PetLook } from "./pets/pet-view";
+import { createShibaWalker } from "./shiba-walker";
 import { Billboard, anchoredCard, blobShadow, shadowTexture } from "./three/billboard";
 import { DEFAULT_YAW, fitGardenCamera, gardenCamera, toWorld } from "./three/camera";
 
@@ -255,7 +256,9 @@ export async function createGardenRenderer(
   }
 
   const textureLoader = new TextureLoader();
-  const [models, pictures] = await Promise.all([
+  // The mascot Shiba loads with everything else; the garden opens without it if it fails
+  const shibaLoading = createShibaWalker({ pathLength: pathLength(), moving, random });
+  const [models, pictures, shiba] = await Promise.all([
     Promise.all(
       [...modelIds].map(async (id) => [id, (await loader.loadAsync(modelUrl(id))).scene] as const),
     ),
@@ -267,6 +270,7 @@ export async function createGardenRenderer(
         return [id, texture] as const;
       }),
     ),
+    shibaLoading,
   ]);
   const modelById = new Map<string, Object3D>(models);
   const pictureById = new Map<string, Texture>(pictures);
@@ -418,6 +422,10 @@ export async function createGardenRenderer(
     garden.add(view.root);
     return view;
   });
+  if (shiba) {
+    makePickable(shiba.root);
+    garden.add(shiba.root);
+  }
 
   // --- Falling petals --------------------------------------------------------------------
   const petals: { sprite: Sprite; vx: number; vy: number; age: number }[] = [];
@@ -625,9 +633,14 @@ export async function createGardenRenderer(
       if (events.includes("skill")) options.onPetSkill?.(view.id);
       view.render(dt, petWorld, placeAt(view.behaviour.distance), camera, garden.rotation.y);
     }
+    shiba?.update(dt, placeAt, garden.rotation.y);
     // A tree standing in front of Pipo or a pet fades so they stay visible behind it
     walkers.length = 0;
     walkers.push({ object: pipo, depth: depthOf(place.at.x, place.at.y) });
+    if (shiba) {
+      const at = pointAt(shiba.distance());
+      walkers.push({ object: shiba.root, depth: depthOf(at.x, at.y) });
+    }
     for (const view of pets) {
       const at = pointAt(view.behaviour.distance);
       walkers.push({ object: view.root, depth: depthOf(at.x, at.y) });
@@ -723,9 +736,15 @@ export async function createGardenRenderer(
   const pickables: Object3D[] = [
     torso,
     ...pets.map((view) => view.root),
+    ...(shiba ? [shiba.root] : []),
     ...trees.map((tree) => tree.holder),
   ];
-  type Picked = { kind: "tree"; id: string } | { kind: "pet"; id: PetId } | { kind: "pipo" } | null;
+  type Picked =
+    | { kind: "tree"; id: string }
+    | { kind: "pet"; id: PetId }
+    | { kind: "pipo" }
+    | { kind: "shiba" }
+    | null;
   const pick = (event: PointerEvent | MouseEvent): Picked => {
     const rect = canvas.getBoundingClientRect();
     pointer.set(
@@ -735,8 +754,9 @@ export async function createGardenRenderer(
     raycaster.setFromCamera(pointer, camera);
     for (const hit of raycaster.intersectObjects(pickables, true)) {
       for (let node: Object3D | null = hit.object; node; node = node.parent) {
-        const { treeId, petId, pipo: isPipo } = node.userData;
+        const { treeId, petId, pipo: isPipo, shiba: isShiba } = node.userData;
         if (isPipo === true) return { kind: "pipo" };
+        if (isShiba === true) return { kind: "shiba" };
         if (typeof treeId === "string") return { kind: "tree", id: treeId };
         const view =
           typeof petId === "string" ? pets.find((candidate) => candidate.id === petId) : undefined;
@@ -785,6 +805,7 @@ export async function createGardenRenderer(
     if (picked?.kind === "tree") options.onTreeSelect(picked.id);
     else if (picked?.kind === "pipo") greetPipo();
     else if (picked?.kind === "pet") triggerPetSkill(picked.id);
+    else if (picked?.kind === "shiba") shiba?.greet();
   };
   let hoverQueued = false;
   const onMove = (event: PointerEvent) => {
@@ -845,6 +866,7 @@ export async function createGardenRenderer(
       canvas.removeEventListener("click", onClick);
       canvas.removeEventListener("pointermove", onMove);
       petFx.dispose();
+      shiba?.dispose();
       const textures = new Set<Texture>([...pictureById.values(), shadows]);
       scene.traverse((node) => {
         if (node instanceof Mesh || node instanceof Sprite) {

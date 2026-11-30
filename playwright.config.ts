@@ -30,6 +30,8 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       AI_PROVIDER: "fake",
+      // The corner mascot sits over bottom-right buttons; keep it out of the way of clicks
+      NEXT_PUBLIC_MASCOT: "off",
       NEXT_DIST_DIR: ".next-e2e",
       NEXT_PUBLIC_SITE_URL: BASE_URL,
     },
