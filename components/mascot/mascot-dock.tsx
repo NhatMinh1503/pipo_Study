@@ -8,6 +8,7 @@ import { useMascotStore } from "@/lib/stores/mascot";
 import { cn } from "@/lib/utils";
 
 import { MascotBubble } from "./mascot-bubble";
+import { MASCOT_OFF } from "./mascot-flag";
 import { prefersReducedMotion, useShibaMascot } from "./use-shiba-mascot";
 
 /**
@@ -19,9 +20,6 @@ const HIDDEN_ON = [/^\/garden/, /^\/lessons\/[^/]+\/dictation/];
 const DASH_MS = 750;
 
 const noop = () => () => {};
-
-/** E2E runs set NEXT_PUBLIC_MASCOT=off so the mascot never covers a button under test. */
-const MASCOT_OFF = process.env.NEXT_PUBLIC_MASCOT === "off";
 
 /**
  * The Shiba in the bottom-right corner of every signed-in page. It idles, fidgets, reacts to

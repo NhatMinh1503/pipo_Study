@@ -30,6 +30,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
+import { MASCOT_OFF } from "@/components/mascot/mascot-flag";
 import { assetUrl, gardenAsset } from "@/lib/garden/assets";
 import { SCENE } from "@/lib/garden/config";
 import {
@@ -831,7 +832,10 @@ export async function createGardenRenderer(
   // The mascot Shiba is heavy (2 MB, skinned), so it only starts loading once the garden is
   // on screen and walks in when ready; its shaders compile in the background first so
   // stepping onto the path does not freeze a frame. The garden works without it.
-  void createShibaWalker({ pathLength: pathLength(), moving, random }).then(async (walker) => {
+  const shibaLoading = MASCOT_OFF
+    ? Promise.resolve(null)
+    : createShibaWalker({ pathLength: pathLength(), moving, random });
+  void shibaLoading.then(async (walker) => {
     if (!walker) return;
     if (!destroyed)
       await renderer.compileAsync(walker.root, camera, scene).catch(() => walker.root);
