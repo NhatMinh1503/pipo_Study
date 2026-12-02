@@ -12,8 +12,11 @@ export interface ShibaWalkState {
   rest: number;
 }
 
-/** Trotting speed along the path, logical px per second (slower than the pets' hops). */
-export const SHIBA_WALK_SPEED = 14;
+/**
+ * Trotting speed along the path, logical px per second. Scaled with the Shiba's size so its
+ * paws keep pace with the ground (shorter legs, shorter strides).
+ */
+export const SHIBA_WALK_SPEED = 10;
 /** Chance per second that the Shiba stops for a rest, and how long it rests. */
 export const SHIBA_REST_CHANCE = 0.1;
 export const SHIBA_REST_SECONDS = { min: 3, max: 7 } as const;

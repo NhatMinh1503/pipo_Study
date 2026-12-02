@@ -4,8 +4,11 @@ import { createShibaRig } from "@/components/mascot/shiba-rig";
 import { initialShiba, reactShiba, stepShiba, type ShibaState } from "@/lib/mascot/shiba-machine";
 import { initialShibaWalk, stepShibaWalk, type ShibaWalkState } from "@/lib/mascot/shiba-walk";
 
-/** Height of the Shiba in the garden, logical px: about 1.5× Pipo, it is the star. */
-const SHIBA_HEIGHT = 80;
+/**
+ * Height of the Shiba in the garden, logical px: a little taller than Pipo. Minh found the
+ * first 80 too big and asked for 30% less.
+ */
+const SHIBA_HEIGHT = 56;
 /** Walks just off the middle of the path so it does not sit inside Pipo. */
 const SHIBA_LANE = -6;
 /** The run clip slowed down reads as a happy trot at walking speed. */
