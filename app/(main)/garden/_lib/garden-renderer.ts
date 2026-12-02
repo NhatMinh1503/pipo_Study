@@ -30,6 +30,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
+import { MASCOT_OFF } from "@/components/mascot/mascot-flag";
 import { assetUrl, gardenAsset } from "@/lib/garden/assets";
 import { SCENE } from "@/lib/garden/config";
 import {
@@ -56,7 +57,7 @@ import type { SceneModel } from "@/lib/garden/scene-model";
 
 import { ParticleLayer, ShapeBook } from "./pets/particles";
 import { createPetView, type PetLook } from "./pets/pet-view";
-import { createShibaWalker } from "./shiba-walker";
+import { createShibaWalker, type ShibaWalker } from "./shiba-walker";
 import { Billboard, anchoredCard, blobShadow, shadowTexture } from "./three/billboard";
 import { DEFAULT_YAW, fitGardenCamera, gardenCamera, toWorld } from "./three/camera";
 
@@ -256,9 +257,7 @@ export async function createGardenRenderer(
   }
 
   const textureLoader = new TextureLoader();
-  // The mascot Shiba loads with everything else; the garden opens without it if it fails
-  const shibaLoading = createShibaWalker({ pathLength: pathLength(), moving, random });
-  const [models, pictures, shiba] = await Promise.all([
+  const [models, pictures] = await Promise.all([
     Promise.all(
       [...modelIds].map(async (id) => [id, (await loader.loadAsync(modelUrl(id))).scene] as const),
     ),
@@ -270,7 +269,6 @@ export async function createGardenRenderer(
         return [id, texture] as const;
       }),
     ),
-    shibaLoading,
   ]);
   const modelById = new Map<string, Object3D>(models);
   const pictureById = new Map<string, Texture>(pictures);
@@ -422,10 +420,7 @@ export async function createGardenRenderer(
     garden.add(view.root);
     return view;
   });
-  if (shiba) {
-    makePickable(shiba.root);
-    garden.add(shiba.root);
-  }
+  let shiba: ShibaWalker | null = null;
 
   // --- Falling petals --------------------------------------------------------------------
   const petals: { sprite: Sprite; vx: number; vy: number; age: number }[] = [];
@@ -736,7 +731,6 @@ export async function createGardenRenderer(
   const pickables: Object3D[] = [
     torso,
     ...pets.map((view) => view.root),
-    ...(shiba ? [shiba.root] : []),
     ...trees.map((tree) => tree.holder),
   ];
   type Picked =
@@ -834,6 +828,27 @@ export async function createGardenRenderer(
   update(0);
   loop();
 
+  let destroyed = false;
+  // The mascot Shiba is heavy (2 MB, skinned), so it only starts loading once the garden is
+  // on screen and walks in when ready; its shaders compile in the background first so
+  // stepping onto the path does not freeze a frame. The garden works without it.
+  const shibaLoading = MASCOT_OFF
+    ? Promise.resolve(null)
+    : createShibaWalker({ pathLength: pathLength(), moving, random });
+  void shibaLoading.then(async (walker) => {
+    if (!walker) return;
+    if (!destroyed)
+      await renderer.compileAsync(walker.root, camera, scene).catch(() => walker.root);
+    if (destroyed) {
+      walker.dispose();
+      return;
+    }
+    makePickable(walker.root);
+    garden.add(walker.root);
+    pickables.push(walker.root);
+    shiba = walker;
+  });
+
   // Nothing animates in a hidden tab
   const onVisibility = () => {
     cancelAnimationFrame(frame);
@@ -856,6 +871,7 @@ export async function createGardenRenderer(
     usePetSkill: triggerPetSkill,
     highlightSlot,
     destroy: () => {
+      destroyed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
