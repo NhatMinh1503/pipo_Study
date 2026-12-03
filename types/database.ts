@@ -875,6 +875,7 @@ export type Database = {
         Row: {
           accent: string | null
           avatar_path: string | null
+          companion_pet: string | null
           created_at: string
           display_language: Database["public"]["Enums"]["display_language"]
           display_name: string | null
@@ -890,6 +891,7 @@ export type Database = {
         Insert: {
           accent?: string | null
           avatar_path?: string | null
+          companion_pet?: string | null
           created_at?: string
           display_language?: Database["public"]["Enums"]["display_language"]
           display_name?: string | null
@@ -905,6 +907,7 @@ export type Database = {
         Update: {
           accent?: string | null
           avatar_path?: string | null
+          companion_pet?: string | null
           created_at?: string
           display_language?: Database["public"]["Enums"]["display_language"]
           display_name?: string | null
@@ -921,6 +924,13 @@ export type Database = {
           {
             foreignKeyName: "profiles_accent_fkey"
             columns: ["accent"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_companion_pet_fkey"
+            columns: ["companion_pet"]
             isOneToOne: false
             referencedRelation: "shop_items"
             referencedColumns: ["id"]
@@ -1096,18 +1106,21 @@ export type Database = {
       }
       shop_items: {
         Row: {
+          available: boolean
           id: string
           kind: Database["public"]["Enums"]["shop_item_kind"]
           price: number
           sort_order: number
         }
         Insert: {
+          available?: boolean
           id: string
           kind: Database["public"]["Enums"]["shop_item_kind"]
           price: number
           sort_order?: number
         }
         Update: {
+          available?: boolean
           id?: string
           kind?: Database["public"]["Enums"]["shop_item_kind"]
           price?: number
@@ -1609,7 +1622,7 @@ export type Database = {
         | "C2"
       shop_item_kind: "theme" | "decoration" | "topic_pack" | "seed" | "pet"
       translation_verdict: "exact" | "acceptable" | "incorrect"
-      tree_species: "pine" | "bamboo" | "maple" | "sakura"
+      tree_species: "pine" | "bamboo" | "maple" | "sakura" | "flower" | "mushroom"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1766,7 +1779,7 @@ export const Constants = {
       ],
       shop_item_kind: ["theme", "decoration", "topic_pack", "seed", "pet"],
       translation_verdict: ["exact", "acceptable", "incorrect"],
-      tree_species: ["pine", "bamboo", "maple", "sakura"],
+      tree_species: ["pine", "bamboo", "maple", "sakura", "flower", "mushroom"],
     },
   },
 } as const

@@ -2,7 +2,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(6);
 
--- Slime pets (garden-scene spec §3.6): sold in the shop, never placed on a slot.
+-- Pets in the shop (garden-scene spec §3.6, companion-pet spec §3.2): never placed on a slot.
+-- The moss slime and the ember spirit were retired on 2026-12-03; the peach and water spirits
+-- and the new fox and bunny are listed but not on sale.
 
 insert into auth.users (id, email, aud, role)
 values ('9e7e9e7e-9e7e-9e7e-9e7e-9e7e9e7e9e7e', 'garden-pets@test.local', 'authenticated', 'authenticated');
@@ -12,22 +14,22 @@ select public.wallet_apply('9e7e9e7e-9e7e-9e7e-9e7e-9e7e9e7e9e7e', 0, 250, 'less
 reset role;
 
 select results_eq(
-  $$ select id, price from public.shop_items where kind = 'pet' order by sort_order $$,
-  $$ values ('deco-slime', 90), ('pet-slime-water', 100), ('pet-slime-moss', 100),
-            ('pet-slime-sakura', 140), ('pet-slime-ember', 160), ('pet-slime-cloud', 200) $$,
-  'six slime pets are sold, the first one keeping its id, at the registry prices');
+  $$ select id, price, available from public.shop_items where kind = 'pet' order by sort_order $$,
+  $$ values ('deco-slime', 90, false), ('pet-slime-water', 100, false), ('pet-slime-sakura', 140, true),
+            ('pet-bunny', 180, false), ('pet-slime-cloud', 200, true), ('pet-fox', 220, false) $$,
+  'the pets keep their ids and registry prices; only the ones with a 3D model are on sale');
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"9e7e9e7e-9e7e-9e7e-9e7e-9e7e9e7e9e7e","role":"authenticated"}';
 
-select is(public.buy_item('pet-slime-water'), 100, 'a pet costs its catalog price');
-select throws_ok($$ select public.buy_item('pet-slime-water') $$, '23505', null,
+select is(public.buy_item('pet-slime-sakura'), 140, 'a pet costs its catalog price');
+select throws_ok($$ select public.buy_item('pet-slime-sakura') $$, '23505', null,
   'a pet is bought only once');
-select throws_ok($$ select public.place_decoration('pet-slime-water', 1, 0) $$, '22023', null,
+select throws_ok($$ select public.place_decoration('pet-slime-sakura', 1, 0) $$, '22023', null,
   'a pet roams the garden, it is not placed on a slot');
 select throws_ok($$ select public.buy_item('pet-slime-cloud') $$, '23514', null,
   'a pet the learner cannot afford is refused');
-select is((select coins from public.wallets), 150, 'only the water slime was paid for');
+select is((select coins from public.wallets), 110, 'only the sakura mochi was paid for');
 
 select * from finish();
 rollback;
