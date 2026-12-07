@@ -54,9 +54,11 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
     url: "/mascot/fox.glb",
     clips: { idle: "idle", cheer: "sit", treat: "stretch", run: "run" },
     walk: { clip: "walk", timeScale: 1, speed: 13 },
-    // Slimmer than the Shiba, so a little taller to look the same size
+    // Slimmer than the Shiba, so a little taller in the garden to look the same size. In
+    // the corner its head leans toward the camera and the ear tips poked out of the box
+    // at full size (Minh, 2026-12-07), so it is drawn a touch smaller there
     gardenHeight: 68,
-    cornerScale: 1.06,
+    cornerScale: 0.96,
   },
   "pet-slime-sakura": { kind: "slime", pet: "pet-slime-sakura" },
   "pet-slime-cloud": { kind: "slime", pet: "pet-slime-cloud" },
