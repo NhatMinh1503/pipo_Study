@@ -3,8 +3,8 @@ create extension if not exists pgtap with schema extensions;
 select plan(6);
 
 -- Pets in the shop (garden-scene spec §3.6, companion-pet spec §3.2): never placed on a slot.
--- The moss slime and the ember spirit were retired on 2026-12-03; the peach and water spirits
--- and the new fox and bunny are listed but not on sale.
+-- The moss slime and the ember spirit were retired on 2026-12-03 and the bunny dropped on
+-- 2026-12-07; the peach and water spirits are listed but not on sale until they have 3D.
 
 insert into auth.users (id, email, aud, role)
 values ('9e7e9e7e-9e7e-9e7e-9e7e-9e7e9e7e9e7e', 'garden-pets@test.local', 'authenticated', 'authenticated');
@@ -16,7 +16,7 @@ reset role;
 select results_eq(
   $$ select id, price, available from public.shop_items where kind = 'pet' order by sort_order $$,
   $$ values ('deco-slime', 90, false), ('pet-slime-water', 100, false), ('pet-slime-sakura', 140, true),
-            ('pet-bunny', 180, false), ('pet-slime-cloud', 200, true), ('pet-fox', 220, false) $$,
+            ('pet-slime-cloud', 200, true), ('pet-fox', 220, true) $$,
   'the pets keep their ids and registry prices; only the ones with a 3D model are on sale');
 
 set local role authenticated;
