@@ -3,7 +3,6 @@ import {
   AnimationMixer,
   Box3,
   Group,
-  LinearFilter,
   LoopRepeat,
   Mesh,
   MeshStandardMaterial,
@@ -20,6 +19,8 @@ import {
   type MascotMove,
   type MoveDurations,
 } from "@/lib/mascot/mascot-machine";
+
+import { sampleWithoutMipmaps } from "./texture-seams";
 
 /**
  * A rigged companion (the Shiba, the fox), made in Meshy with its quadruped skeleton. Meshy
@@ -70,27 +71,19 @@ export interface CompanionRig {
 const prepared = new WeakSet<Object3D>();
 
 /**
- * Meshy packs the UV islands edge to edge, so the smaller mipmap levels bleed the gaps into
- * thin light cracks once the animal is drawn small (the Shiba's face, the fox's neck).
- * Sampling the full texture (no mipmaps) keeps the seams invisible. Meshy also marks the
- * material fully metallic, which only looks right with a reflection map; the clay-like fur
- * reads better as matte.
+ * Keeps Meshy's UV seams from showing as light cracks (see sampleWithoutMipmaps). Meshy also
+ * marks the material fully metallic, which only looks right with a reflection map; the
+ * clay-like fur reads better as matte.
  */
 function prepareMaterials(scene: Object3D): void {
   if (prepared.has(scene)) return;
   prepared.add(scene);
+  sampleWithoutMipmaps(scene);
   scene.traverse((node) => {
     if (!(node instanceof Mesh)) return;
     const materials = Array.isArray(node.material) ? node.material : [node.material];
     for (const material of materials) {
-      if (!(material instanceof MeshStandardMaterial)) continue;
-      material.metalness = 0;
-      for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
-        if (!texture) continue;
-        texture.generateMipmaps = false;
-        texture.minFilter = LinearFilter;
-        texture.needsUpdate = true;
-      }
+      if (material instanceof MeshStandardMaterial) material.metalness = 0;
     }
   });
 }

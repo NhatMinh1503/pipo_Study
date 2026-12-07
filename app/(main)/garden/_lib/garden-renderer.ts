@@ -31,6 +31,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 import { MASCOT_OFF } from "@/components/mascot/mascot-flag";
+import { sampleWithoutMipmaps } from "@/components/mascot/texture-seams";
 import { assetUrl, gardenAsset } from "@/lib/garden/assets";
 import { SCENE } from "@/lib/garden/config";
 import {
@@ -98,8 +99,11 @@ const PET_LANES = [9, -5] as const;
 const PIPO_GREET_JUMP = 22;
 /** Pipo squashes a little less than the slime. */
 const PIPO_SQUASH = 0.12;
-/** Pipo's height, px (before FIGURE_SCALE). */
-const PIPO_HEIGHT = 40;
+/**
+ * Pipo's height with its graduate cap, px (before FIGURE_SCALE). The cap is about a fifth of
+ * it, so the chick's body stays a little bigger than the capless Pipo it replaced (40).
+ */
+const PIPO_HEIGHT = 50;
 /** Decoration heights, px, and the widest they may be (before FIGURE_SCALE). */
 const DECOR_SIZE: Record<string, { height: number; width: number }> = {
   "deco-torii": { height: 70, width: 72 },
@@ -357,6 +361,8 @@ export async function createGardenRenderer(
   const torso = new Group();
   /** Turned toward where Pipo walks, or to the camera when it stops. */
   const pipoTurn = new Group();
+  // Drawn small, Pipo's cap and head would show its UV seams as light lines
+  sampleWithoutMipmaps(getModel(PIPO_MODEL));
   pipoTurn.add(placeModel(getModel(PIPO_MODEL), PIPO_HEIGHT, false));
   torso.add(pipoTurn);
   torso.scale.setScalar(FIGURE_SCALE);
@@ -493,7 +499,8 @@ export async function createGardenRenderer(
   const speak = (events: PipoEvent[]) => {
     if (!events.includes("speak")) return;
     pipo.getWorldPosition(head);
-    head.y += 54;
+    // Above the cap's tassel
+    head.y += 68;
     options.onPipoSpeak(toScene(head));
   };
   const greetPipo = () => {

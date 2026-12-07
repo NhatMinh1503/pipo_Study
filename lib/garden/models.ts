@@ -49,7 +49,7 @@ const BUSH_SIZE: Record<string, PlantSize> = {
 
 /** The floating island the whole garden stands on. */
 export const ISLAND_MODEL = "island";
-/** Pipo, the chick with round glasses. */
+/** Pipo, the chick with round glasses and a graduate cap (redesigned 2026-12-07). */
 export const PIPO_MODEL = "pipo";
 
 /** Decorations that have a clay model (shop item id to model). */
