@@ -110,23 +110,6 @@ export class ShapeBook {
     return { texture, size: radius * 2 };
   }
 
-  /** A soft blob with a lighter core, for flames, water and puffs of smoke. */
-  glow(radius: number, color: number, core: number): Shape {
-    const texture = this.paint(`glow${color}-${core}`, (context, size) => {
-      context.globalAlpha = 0.85;
-      context.fillStyle = hex(color);
-      context.beginPath();
-      context.arc(0, 0, size, 0, Math.PI * 2);
-      context.fill();
-      context.globalAlpha = 0.9;
-      context.fillStyle = hex(core);
-      context.beginPath();
-      context.arc(-size * 0.2, -size * 0.2, size * 0.5, 0, Math.PI * 2);
-      context.fill();
-    });
-    return { texture, size: radius * 2 };
-  }
-
   drop(length: number, color: number): Shape {
     const texture = this.paint(`drop${color}`, (context, size) => {
       context.fillStyle = hex(color);
@@ -155,25 +138,6 @@ export class ShapeBook {
       context.stroke();
     });
     return { texture, size: size * 2 };
-  }
-
-  /** Five round petals around a yellow middle. */
-  flower(radius: number, petal: number): Shape {
-    const texture = this.paint(`flower${petal}`, (context, size) => {
-      const r = size / 2;
-      context.fillStyle = hex(petal);
-      for (let index = 0; index < 5; index += 1) {
-        const angle = (index / 5) * Math.PI * 2;
-        context.beginPath();
-        context.arc(Math.cos(angle) * r, Math.sin(angle) * r, r * 0.75, 0, Math.PI * 2);
-        context.fill();
-      }
-      context.fillStyle = "#f6c445";
-      context.beginPath();
-      context.arc(0, 0, r * 0.6, 0, Math.PI * 2);
-      context.fill();
-    });
-    return { texture, size: radius * 4 };
   }
 
   sparkle(size: number, color: number): Shape {

@@ -5,7 +5,13 @@ import { GAME } from "@/lib/game/config";
 import { isTreeSpecies, type TreeSpecies } from "@/lib/garden/growth";
 import { isSlotDecoration } from "@/lib/garden/decorations";
 import { resolveGardenIndex } from "@/lib/garden/gardens";
-import { ownedPets, type PetId } from "@/lib/garden/pets";
+import { PET_IDS } from "@/lib/garden/pets";
+import {
+  companionFor,
+  companionOptions,
+  type CompanionId,
+  type CompanionOption,
+} from "@/lib/mascot/companions";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/server/profile";
 
@@ -75,8 +81,10 @@ export interface GardenScene {
   totalTrees: number;
   growing: { species: TreeSpecies; sessions: number } | null;
   hasPond: boolean;
-  /** Owned pets, in catalog order. */
-  pets: PetId[];
+  /** The learner's companion pet, the only animal in the garden (companion-pet spec §3.1). */
+  companion: CompanionId;
+  /** What the companion picker offers: the Shiba and every owned pet. */
+  companionOptions: CompanionOption[];
   hasBridge: boolean;
   /** Decorations placed in the garden shown. */
   decorations: { itemId: string; slot: number }[];
@@ -139,7 +147,8 @@ export async function getGardenScene(requested?: string | string[]): Promise<Gar
         ? { species: growing.species, sessions: growing.sessions }
         : null,
     hasPond: owned.has("deco-pond"),
-    pets: ownedPets(owned),
+    companion: companionFor(profile?.companion_pet),
+    companionOptions: companionOptions(owned, PET_IDS),
     hasBridge: owned.has("deco-bridge"),
     decorations: placements
       .filter((row) => row.garden_index === gardenIndex)

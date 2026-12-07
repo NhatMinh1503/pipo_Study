@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   CloudSlime,
-  EmberSprite,
   FloatingPet,
   HoppingPet,
   PET_SKILL_COOLDOWN,
@@ -25,16 +24,16 @@ describe("pet behaviour", () => {
   it("gives every pet its own species class, all sharing the base behaviour", () => {
     const pets = PET_IDS.map((id) => createPetBehaviour(id, options));
     expect(pets[0]).toBeInstanceOf(PeachSpirit);
-    expect(pets[4]).toBeInstanceOf(EmberSprite);
-    expect(pets[5]).toBeInstanceOf(CloudSlime);
-    expect(pets[5]).toBeInstanceOf(FloatingPet);
-    expect(pets.slice(0, 5).every((pet) => pet instanceof HoppingPet)).toBe(true);
+    expect(pets[2]).toBeInstanceOf(SakuraBunny);
+    expect(pets[3]).toBeInstanceOf(CloudSlime);
+    expect(pets[3]).toBeInstanceOf(FloatingPet);
+    expect(pets.slice(0, 3).every((pet) => pet instanceof HoppingPet)).toBe(true);
     expect(new Set(pets.map((pet) => pet.constructor)).size).toBe(PET_IDS.length);
   });
 
   it("walks along the path and turns around at the end", () => {
-    const pet = createPetBehaviour("pet-slime-ember", { ...options, start: 0.99 });
-    const speed = PETS["pet-slime-ember"].speed;
+    const pet = createPetBehaviour("pet-slime-water", { ...options, start: 0.99 });
+    const speed = PETS["pet-slime-water"].speed;
     pet.update(0.1, world());
     expect(pet.distance).toBeCloseTo(0.99 * PATH + speed * 0.1);
     pet.update(1, world());
@@ -60,7 +59,7 @@ describe("pet behaviour", () => {
   });
 
   it("sometimes rests, and may show off its skill on its own while resting", () => {
-    const pet = createPetBehaviour("pet-slime-moss", options);
+    const pet = createPetBehaviour("pet-slime-sakura", options);
     pet.update(
       0.1,
       world(() => 0),
@@ -113,7 +112,7 @@ describe("pet behaviour", () => {
   });
 
   it("faces the way it walks", () => {
-    const pet = createPetBehaviour("pet-slime-ember", { ...options, direction: -1 });
+    const pet = createPetBehaviour("pet-slime-water", { ...options, direction: -1 });
     expect(Math.sign(pet.pose(world()).scaleX)).toBe(-1);
   });
 });

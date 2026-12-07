@@ -7,7 +7,7 @@ import { useMascotStore } from "@/lib/stores/mascot";
 
 const noop = () => () => {};
 
-/** Settings switch to show or hide the corner Shiba (kept on this device). */
+/** Settings switch to show or hide the corner companion (kept on this device). */
 export function MascotSetting() {
   const t = useTranslations("mascot");
   const enabled = useMascotStore((state) => state.enabled);
@@ -20,7 +20,7 @@ export function MascotSetting() {
   );
 
   return (
-    <section className="sheet-tight flex items-start gap-3 p-4">
+    <div className="flex items-start gap-3 border-t border-dashed border-border/30 pt-4">
       <input
         id="mascot-enabled"
         type="checkbox"
@@ -33,6 +33,6 @@ export function MascotSetting() {
         <span className="block font-heading font-semibold">{t("settingLabel")}</span>
         <span className="block text-sm text-muted-foreground">{t("settingHint")}</span>
       </label>
-    </section>
+    </div>
   );
 }

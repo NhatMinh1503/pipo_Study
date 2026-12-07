@@ -5,7 +5,7 @@ Agents read this before defining any value and propose changes instead of
 contradicting it. Only values the user (Minh) has approved go in the tables;
 proposals stay in the system's own design doc until approved.
 
-Last updated: 2026-12-07 (flower and mushroom seeds on sale)
+Last updated: 2026-12-07 (bush seeds and the fox on sale, bunny dropped)
 
 "Defined in" shows where the value lives **today**. `→ lib/game/config.ts` marks values
 that task T1 of `xp-levels.md` moves into the single config module. _(planned)_ means the
@@ -86,28 +86,28 @@ the first review of a new card, bonuses, Pomodoro, shop, battle, community.
 
 ## Faucets & sinks (summary)
 
-| Source / Sink                                          | Currency | Rate / Price                | Daily cap                                                                 | Source doc                            |
-| ------------------------------------------------------ | -------- | --------------------------- | ------------------------------------------------------------------------- | ------------------------------------- |
-| Unlocked sentence                                      | XP       | 2–10 per sentence           | 300 combined for `manual` lessons; none for `ai` / `news`                 | xp-levels §3.1, §3.6                  |
-| Lesson completion (≥ 3 sentences)                      | XP       | 5                           | counts toward the 300 cap if `manual`                                     | xp-levels §3.2                        |
-| Lesson completion (≥ 3 sentences)                      | Coins    | floor(P/10) + 3 if perfect  | 0 for a `manual` lesson whose completion bonus was capped (Q-A)           | xp-levels §3.2                        |
-| Rewarded review (due, seen before)                     | XP       | 1 per card                  | once per card per local day                                               | xp-levels §3.3                        |
-| Review queue cleared (≥ 5 rewarded)                    | XP       | 5                           | once per local day                                                        | xp-levels §3.4                        |
-| Pomodoro session                                       | Coins    | 1 per 5 minutes             | none                                                                      | S21                                   |
-| All daily goals done                                   | Coins    | 5                           | once per local day                                                        | streak-goals §1                       |
-| Streak milestone                                       | Coins    | 5 / 10 / 20 / 40 / 60 / 100 | once per milestone per streak run                                         | streak-goals §2                       |
-| Shop: streak freeze                                    | Coins    | 50 each (hold ≤ 2)          | —                                                                         | streak-goals §2                       |
-| Battle finished (all sentences answered)               | Coins    | 3, +2 for the winner        | 5 battles per local day                                                   | battle                                |
-| Pomodoro session                                       | XP       | 0                           | —                                                                         | xp-levels §3.7                        |
-| Shop: themes                                           | Coins    | 60 each                     | —                                                                         | S23 (DB)                              |
-| Shop: decorations                                      | Coins    | 25–40                       | —                                                                         | S23 (DB)                              |
-| Shop: torii / bridge / slime                           | Coins    | 60 / 50 / 90                | — (**[Đề xuất]**, Minh có thể chỉnh trong migration)                      | garden-scene §3.5                     |
-| Shop: pets (sakura mochi / bunny / cloud / fox)        | Coins    | 140 / 180 / 200 / 220       | — (one companion at a time; bunny and fox on sale once their models ship) | companion-pet §3.2                    |
-| Shop: peach / water spirits                            | Coins    | 90 / 100, **off sale**      | — (no 3D model yet; owners keep them)                                     | companion-pet §3.2                    |
-| Refund: moss slime / ember spirit (retired 2026-12-03) | Coins    | +100 / +160 once per owner  | one-time, idempotency key `refund:<item>`                                 | companion-pet §5                      |
-| Shop: tree seeds (maple, sakura, flower, mushroom)     | Coins    | 120 each                    | — (flower and mushroom on sale since 2026-12-07)                          | garden-scene §3.2, companion-pet §3.4 |
-| Welcome gift (new accounts)                            | Items    | deco-pond + deco-lantern    | free; accounts created while `welcome_gifts` row is active                | event 2026-11-10                      |
-| Shop: topic packs                                      | Coins    | 80 each                     | —                                                                         | S23 (DB)                              |
+| Source / Sink                                          | Currency | Rate / Price                | Daily cap                                                       | Source doc                            |
+| ------------------------------------------------------ | -------- | --------------------------- | --------------------------------------------------------------- | ------------------------------------- |
+| Unlocked sentence                                      | XP       | 2–10 per sentence           | 300 combined for `manual` lessons; none for `ai` / `news`       | xp-levels §3.1, §3.6                  |
+| Lesson completion (≥ 3 sentences)                      | XP       | 5                           | counts toward the 300 cap if `manual`                           | xp-levels §3.2                        |
+| Lesson completion (≥ 3 sentences)                      | Coins    | floor(P/10) + 3 if perfect  | 0 for a `manual` lesson whose completion bonus was capped (Q-A) | xp-levels §3.2                        |
+| Rewarded review (due, seen before)                     | XP       | 1 per card                  | once per card per local day                                     | xp-levels §3.3                        |
+| Review queue cleared (≥ 5 rewarded)                    | XP       | 5                           | once per local day                                              | xp-levels §3.4                        |
+| Pomodoro session                                       | Coins    | 1 per 5 minutes             | none                                                            | S21                                   |
+| All daily goals done                                   | Coins    | 5                           | once per local day                                              | streak-goals §1                       |
+| Streak milestone                                       | Coins    | 5 / 10 / 20 / 40 / 60 / 100 | once per milestone per streak run                               | streak-goals §2                       |
+| Shop: streak freeze                                    | Coins    | 50 each (hold ≤ 2)          | —                                                               | streak-goals §2                       |
+| Battle finished (all sentences answered)               | Coins    | 3, +2 for the winner        | 5 battles per local day                                         | battle                                |
+| Pomodoro session                                       | XP       | 0                           | —                                                               | xp-levels §3.7                        |
+| Shop: themes                                           | Coins    | 60 each                     | —                                                               | S23 (DB)                              |
+| Shop: decorations                                      | Coins    | 25–40                       | —                                                               | S23 (DB)                              |
+| Shop: torii / bridge / slime                           | Coins    | 60 / 50 / 90                | — (**[Đề xuất]**, Minh có thể chỉnh trong migration)            | garden-scene §3.5                     |
+| Shop: pets (sakura mochi / cloud / fox)                | Coins    | 140 / 200 / 220             | — (one companion at a time; bunny dropped 2026-12-07)           | companion-pet §3.2                    |
+| Shop: peach / water spirits                            | Coins    | 90 / 100, **off sale**      | — (no 3D model yet; owners keep them)                           | companion-pet §3.2                    |
+| Refund: moss slime / ember spirit (retired 2026-12-03) | Coins    | +100 / +160 once per owner  | one-time, idempotency key `refund:<item>`                       | companion-pet §5                      |
+| Shop: tree seeds (maple, sakura, flower, mushroom)     | Coins    | 120 each                    | — (flower and mushroom on sale since 2026-12-07)                | garden-scene §3.2, companion-pet §3.4 |
+| Welcome gift (new accounts)                            | Items    | deco-pond + deco-lantern    | free; accounts created while `welcome_gifts` row is active      | event 2026-11-10                      |
+| Shop: topic packs                                      | Coins    | 80 each                     | —                                                               | S23 (DB)                              |
 
 ## Systems and their docs
 

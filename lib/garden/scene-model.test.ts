@@ -12,7 +12,7 @@ const tree = (overrides: Partial<SceneTree>): SceneTree => ({
   ...overrides,
 });
 
-const empty = { trees: [], hasPond: false, pets: [], studiedToday: false };
+const empty = { trees: [], hasPond: false, studiedToday: false };
 const stopAt = (distance: number) => Math.round(distance * 10) / 10;
 
 describe("garden scene model", () => {
@@ -23,25 +23,25 @@ describe("garden scene model", () => {
     expect(model.koi).toBeNull();
   });
 
-  it("spreads the 3D pets along the path, walking both ways, and leaves the 2D ones out", () => {
-    const model = buildSceneModel({
-      ...empty,
-      pets: [
-        "deco-slime",
-        "pet-slime-moss",
-        "pet-slime-ember",
-        "pet-slime-cloud",
-        "pet-slime-sakura",
-      ],
-    });
-    expect(model.pets.map((pet) => [pet.id, pet.model])).toEqual([
-      ["pet-slime-moss", "pet-moss-jelly"],
-      ["pet-slime-ember", "pet-ember-lava"],
-      ["pet-slime-cloud", "pet-cloud"],
-      ["pet-slime-sakura", "pet-sakura-mochi"],
+  // companion-pet spec §3.1, §11 #1–2: only the companion walks in the garden
+  it("walks the Shiba when no companion is chosen", () => {
+    const model = buildSceneModel(empty);
+    expect(model.walker).toBe("shiba");
+    expect(model.pets).toEqual([]);
+  });
+
+  it("walks a rigged companion and no slimes", () => {
+    const model = buildSceneModel({ ...empty, companion: "pet-fox" });
+    expect(model.walker).toBe("pet-fox");
+    expect(model.pets).toEqual([]);
+  });
+
+  it("lets a slime companion roam the path with its clay model, and no walker", () => {
+    const model = buildSceneModel({ ...empty, companion: "pet-slime-cloud" });
+    expect(model.walker).toBeNull();
+    expect(model.pets.map((pet) => [pet.id, pet.model, pet.start])).toEqual([
+      ["pet-slime-cloud", "pet-cloud", 0.5],
     ]);
-    expect(model.pets.map((pet) => pet.start)).toEqual([1 / 8, 3 / 8, 5 / 8, 7 / 8]);
-    expect(model.pets.map((pet) => pet.direction)).toEqual([-1, 1, -1, 1]);
   });
 
   it("puts koi in the island's pond only when the learner owns the pond", () => {

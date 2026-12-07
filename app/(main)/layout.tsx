@@ -5,13 +5,13 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { QueryProvider } from "@/components/layout/query-provider";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { MascotDock } from "@/components/mascot/mascot-dock";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { HeaderUserMenu } from "./_components/header-user-menu";
 import { OnboardedGate } from "./_components/onboarded-gate";
 import { PageSkeleton } from "./_components/page-skeleton";
 import { UserAccent } from "./_components/user-accent";
+import { UserMascot } from "./_components/user-mascot";
 
 // The app shell (nav, header) renders instantly; user-specific parts stream in.
 export default function MainLayout({ children }: { children: React.ReactNode }) {
@@ -41,7 +41,9 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         </div>
         <MobileNav />
         <LevelUpNotifier />
-        <MascotDock />
+        <Suspense fallback={null}>
+          <UserMascot />
+        </Suspense>
       </div>
     </QueryProvider>
   );

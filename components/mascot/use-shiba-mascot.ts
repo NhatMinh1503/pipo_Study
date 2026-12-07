@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 
+import type { CompanionId } from "@/lib/mascot/companions";
 import {
   DEFAULT_DURATIONS,
   initialShiba,
@@ -26,10 +27,15 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * Runs the corner mascot: loads the scene into `host` once `active`, steps the state machine
- * every frame, and reacts to events from the mascot store (and to `react` for taps).
+ * Runs the corner mascot: loads the chosen companion into `host` once `active`, steps the
+ * state machine every frame, and reacts to events from the mascot store (and to `react` for
+ * taps). Choosing another companion swaps the scene.
  */
-export function useShibaMascot(host: RefObject<HTMLDivElement | null>, active: boolean) {
+export function useShibaMascot(
+  host: RefObject<HTMLDivElement | null>,
+  active: boolean,
+  companion: CompanionId,
+) {
   const [line, setLine] = useState<ShibaLine | null>(null);
   const [status, setStatus] = useState<"idle" | "ready" | "failed">("idle");
   const sceneRef = useRef<MascotScene | null>(null);
@@ -67,7 +73,11 @@ export function useShibaMascot(host: RefObject<HTMLDivElement | null>, active: b
     const timeout = window.setTimeout(() => {
       void import("./mascot-scene")
         .then(({ createMascotScene }) =>
-          createMascotScene(element, { reducedMotion: reducedRef.current, onFrame: tick }),
+          createMascotScene(element, {
+            companion,
+            reducedMotion: reducedRef.current,
+            onFrame: tick,
+          }),
         )
         .then((scene) => {
           if (cancelled) {
@@ -98,7 +108,7 @@ export function useShibaMascot(host: RefObject<HTMLDivElement | null>, active: b
       setStatus("idle");
       setLine(null);
     };
-  }, [active, host]);
+  }, [active, host, companion]);
 
   // Events sent by any page through the store
   const pending = useMascotStore((state) => state.pending);

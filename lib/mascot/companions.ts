@@ -1,0 +1,102 @@
+import type { PetId } from "@/lib/garden/pets";
+
+import type { ShibaClip } from "./shiba-machine";
+
+/**
+ * The learner's one companion pet, shown in the corner of every page and in the garden
+ * (companion-pet spec §3). "shiba" is the free default, stored as null in
+ * profiles.companion_pet; the others are shop item ids.
+ */
+export const COMPANION_IDS = ["shiba", "pet-fox", "pet-slime-sakura", "pet-slime-cloud"] as const;
+export type CompanionId = (typeof COMPANION_IDS)[number];
+/** Companions bought in the shop (everyone has the Shiba). */
+export type CompanionItemId = Exclude<CompanionId, "shiba">;
+
+/**
+ * A rigged animal. The mascot machine plays four moves named after the Shiba's own clips
+ * (idle, wag, eat, run); `clips` says which clip of this model plays each move.
+ */
+export interface RiggedCompanion {
+  kind: "rigged";
+  /** Model under public/mascot, clips renamed when it was optimised. */
+  url: string;
+  clips: Record<ShibaClip, string>;
+  /** How it moves along the garden path: clip, clip speed and ground speed (px/s). */
+  walk: { clip: string; timeScale: number; speed: number };
+  /** Height in the garden, logical px. */
+  gardenHeight: number;
+  /** Size in the corner box next to the Shiba (1), so the animals look alike in size. */
+  cornerScale: number;
+}
+
+/** A clay slime: no skeleton, so the corner moves it by code; the garden uses its pet behaviour. */
+export interface SlimeCompanion {
+  kind: "slime";
+  pet: PetId;
+}
+
+export type Companion = RiggedCompanion | SlimeCompanion;
+
+/** Each companion and how it acts (spec §3.3 event table). */
+export const COMPANIONS: Record<CompanionId, Companion> = {
+  shiba: {
+    kind: "rigged",
+    url: "/mascot/shiba.glb",
+    clips: { idle: "idle", wag: "wag", eat: "eat", run: "run" },
+    // The run clip slowed down reads as a happy trot at walking speed
+    walk: { clip: "run", timeScale: 0.55, speed: 10 },
+    gardenHeight: 56,
+    cornerScale: 1,
+  },
+  // Sits up when happy, stretches for a treat; walks instead of trotting
+  "pet-fox": {
+    kind: "rigged",
+    url: "/mascot/fox.glb",
+    clips: { idle: "idle", wag: "sit", eat: "stretch", run: "run" },
+    walk: { clip: "walk", timeScale: 1, speed: 13 },
+    // Slimmer than the Shiba, so a little taller to look the same size
+    gardenHeight: 68,
+    cornerScale: 1.06,
+  },
+  "pet-slime-sakura": { kind: "slime", pet: "pet-slime-sakura" },
+  "pet-slime-cloud": { kind: "slime", pet: "pet-slime-cloud" },
+};
+
+export function isCompanionId(value: string): value is CompanionId {
+  return COMPANION_IDS.some((id) => id === value);
+}
+
+/**
+ * The companion for a stored profiles.companion_pet. Anything this build cannot draw (null,
+ * a pet without a 3D model, an unknown id) falls back to the Shiba.
+ */
+export function companionFor(stored: string | null | undefined): CompanionId {
+  return stored && stored !== "shiba" && isCompanionId(stored) ? stored : "shiba";
+}
+
+/** What goes back into profiles.companion_pet: null for the Shiba. */
+export function storedCompanion(id: CompanionId): CompanionItemId | null {
+  return id === "shiba" ? null : id;
+}
+
+/** A companion the learner can choose, or an owned pet with no 3D model yet ("coming soon"). */
+export type CompanionOption =
+  { id: CompanionId; available: true } | { id: PetId; available: false };
+
+/**
+ * The picker (spec §7): the Shiba, then every pet the learner owns in catalog order. Owned
+ * pets without a model (the peach and water spirits) are listed but cannot be chosen.
+ */
+export function companionOptions(
+  ownedItemIds: Iterable<string>,
+  petIds: readonly PetId[],
+): CompanionOption[] {
+  const owned = new Set(ownedItemIds);
+  const ready: CompanionOption[] = COMPANION_IDS.filter(
+    (id) => id === "shiba" || owned.has(id),
+  ).map((id) => ({ id, available: true as const }));
+  const soon: CompanionOption[] = petIds
+    .filter((id) => owned.has(id) && !isCompanionId(id))
+    .map((id) => ({ id, available: false as const }));
+  return [...ready, ...soon];
+}

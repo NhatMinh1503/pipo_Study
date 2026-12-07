@@ -278,34 +278,6 @@ export class WaterView extends PetView {
   }
 }
 
-/** Moss slime: little flowers pop up on the ground all around it. */
-export class MossView extends PetView {
-  private static readonly COLOURS = [0xffffff, 0xfff1a8, 0xffc7dd, 0xd9c8ff];
-
-  protected override onSkillStart(): void {
-    for (let index = 0; index < 8; index += 1) {
-      const angle = (index / 8) * Math.PI * 2 + this.random() * 0.4;
-      const distance = between(16, 30, this.random());
-      this.fx.add(
-        this.assets.shapes.flower(
-          1.6,
-          MossView.COLOURS[index % MossView.COLOURS.length] ?? 0xffffff,
-        ),
-        {
-          x: this.root.position.x + Math.cos(angle) * distance,
-          y: this.ground + 2,
-          z: this.root.position.z + Math.sin(angle) * distance,
-          scale: 0,
-          grow: between(2.5, 4, this.random()),
-          maxScale: 1,
-          life: 2.6,
-          fadeAt: 0.75,
-        },
-      );
-    }
-  }
-}
-
 /** Sakura bunny: petals spiral out around it while it spins. */
 export class SakuraView extends PetView {
   /** The 2D bunny faked its spin by squeezing its width; the 3D one really turns. */
@@ -339,65 +311,6 @@ export class SakuraView extends PetView {
       life: 1.6,
       fadeAt: 0.5,
     });
-  }
-}
-
-/** Ember sprite: flames burst forward from its mouth, with sparks and a puff of smoke. */
-export class EmberView extends PetView {
-  private smoked = false;
-
-  protected override onSkillStart(): void {
-    this.smoked = false;
-  }
-
-  protected override onSkillFrame(progress: number, dt: number): void {
-    // The first quarter is the wind-up (deep breath)
-    if (progress < 0.25) return;
-    const mouth = this.spot(14, 14);
-    const { shapes } = this.assets;
-    if (progress < 0.85 && this.every(40, dt)) {
-      const speed = between(70, 110, this.random());
-      this.fx.add(shapes.glow(between(2.5, 4, this.random()), 0xff7a1a, 0xffd34d), {
-        x: mouth.x,
-        y: mouth.y + between(-2, 2, this.random()),
-        z: mouth.z,
-        vx: this.forward.x * speed,
-        vz: this.forward.z * speed,
-        vy: between(-8, 14, this.random()),
-        drag: 0.12,
-        grow: 1.6,
-        life: 0.55,
-        fadeAt: 0.3,
-      });
-    }
-    if (progress < 0.85 && this.every(12, dt)) {
-      const speed = between(40, 90, this.random());
-      this.fx.add(shapes.dot(0.9, 0xffe08a), {
-        x: mouth.x,
-        y: mouth.y,
-        z: mouth.z,
-        vx: this.forward.x * speed,
-        vz: this.forward.z * speed,
-        vy: between(10, 50, this.random()),
-        gravity: 60,
-        life: 0.8,
-      });
-    }
-    if (progress > 0.85 && !this.smoked) {
-      this.smoked = true;
-      for (let index = 0; index < 3; index += 1) {
-        this.fx.add(shapes.glow(3, 0x8a8a8a, 0xb5b5b5), {
-          x: mouth.x + this.forward.x * index * 4,
-          y: mouth.y + index * 2,
-          z: mouth.z + this.forward.z * index * 4,
-          vy: between(10, 18, this.random()),
-          grow: 1.2,
-          life: 1.2,
-          fadeAt: 0.2,
-          opacity: 0.6,
-        });
-      }
-    }
   }
 }
 
@@ -437,9 +350,7 @@ export class CloudView extends PetView {
 const VIEWS: Record<PetId, typeof PetView> = {
   "deco-slime": PeachView,
   "pet-slime-water": WaterView,
-  "pet-slime-moss": MossView,
   "pet-slime-sakura": SakuraView,
-  "pet-slime-ember": EmberView,
   "pet-slime-cloud": CloudView,
 };
 

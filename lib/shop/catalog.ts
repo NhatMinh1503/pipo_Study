@@ -23,6 +23,8 @@ export const SHOP_ITEMS = {
   "pet-slime-water": { kind: "pet", image: "/shop/pet-slime-water.png" },
   "pet-slime-sakura": { kind: "pet", image: "/shop/pet-slime-sakura.png" },
   "pet-slime-cloud": { kind: "pet", image: "/shop/pet-slime-cloud.png" },
+  // Rendered from its rigged model in the idle pose, like the Shiba's picture in the picker
+  "pet-fox": { kind: "pet", image: "/shop/pet-fox.png" },
   "topics-anime": { kind: "topic_pack", topics: ["anime", "manga", "game"] },
   "topics-business": { kind: "topic_pack", topics: ["meeting", "email", "interview"] },
 } as const satisfies Record<string, { kind: ShopItemKind } & Record<string, unknown>>;

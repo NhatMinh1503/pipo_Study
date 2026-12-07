@@ -11,13 +11,15 @@ import {
   WebGLRenderer,
 } from "three";
 
+import { COMPANIONS, type CompanionId } from "@/lib/mascot/companions";
 import type { ShibaClip, ShibaDurations } from "@/lib/mascot/shiba-machine";
 
-import { createShibaRig } from "./shiba-rig";
+import { createCompanionRig, type CompanionRig } from "./shiba-rig";
+import { createSlimeFigure } from "./slime-figure";
 
 /** Model height in world units; the camera is framed around it. */
 const HEIGHT = 1;
-/** Three-quarter view so the round face and the curled tail both show. */
+/** Three-quarter view so the round face and the curled tail (or the slime's face) show. */
 const FRONT_YAW = -0.45;
 /** Side view used while running, so the lowered head of the run clip reads as a dash. */
 const RUN_YAW = Math.PI / 2;
@@ -25,6 +27,8 @@ const TURN_SPEED = 7;
 /** Camera distance: close while standing, a step back while running side-on (longer body). */
 const NEAR = HEIGHT * 2.55;
 const FAR = HEIGHT * 3.1;
+/** A round slime looks bigger than a four-legged animal of the same height. */
+const SLIME_HEIGHT = 0.8;
 
 export interface MascotScene {
   durations: ShibaDurations;
@@ -33,6 +37,7 @@ export interface MascotScene {
 }
 
 export interface MascotSceneOptions {
+  companion: CompanionId;
   reducedMotion: boolean;
   /** Called every animation frame with the seconds since the last one. */
   onFrame: (dt: number) => void;
@@ -63,7 +68,7 @@ export async function createMascotScene(
   sun.position.set(-1.5, 3, 3);
   scene.add(sun);
 
-  // Close framing: the Shiba fills most of its corner box (Minh wanted it big, not a sticker)
+  // Close framing: the companion fills most of its corner box (Minh wanted it big, not a sticker)
   const camera = new PerspectiveCamera(28, 1, 0.1, 20);
   let distance = NEAR;
   let targetDistance = NEAR;
@@ -73,9 +78,13 @@ export async function createMascotScene(
   };
   aim();
 
-  let rig: Awaited<ReturnType<typeof createShibaRig>>;
+  const companion = COMPANIONS[options.companion];
+  let rig: CompanionRig;
   try {
-    rig = await createShibaRig(HEIGHT);
+    rig =
+      companion.kind === "rigged"
+        ? await createCompanionRig(companion, HEIGHT * companion.cornerScale)
+        : await createSlimeFigure(companion, HEIGHT * SLIME_HEIGHT);
   } catch (error) {
     renderer.dispose();
     canvas.remove();
@@ -136,8 +145,10 @@ export async function createMascotScene(
   return {
     durations: rig.durations,
     play: (clip) => {
-      targetYaw = clip === "run" ? RUN_YAW : FRONT_YAW;
-      targetDistance = clip === "run" ? FAR : NEAR;
+      // Animals turn side-on to run; a slime jumps on the spot, still facing us
+      const sideways = clip === "run" && companion.kind === "rigged";
+      targetYaw = sideways ? RUN_YAW : FRONT_YAW;
+      targetDistance = sideways ? FAR : NEAR;
       rig.play(clip);
     },
     dispose: () => {

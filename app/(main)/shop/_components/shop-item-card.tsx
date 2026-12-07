@@ -2,11 +2,13 @@
 
 import { Check, Coins } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { isCompanionId } from "@/lib/mascot/companions";
 import { SHOP_ITEMS, type ShopEntry } from "@/lib/shop/catalog";
 import { buyItem, setAccent } from "@/server/actions/shop";
 
@@ -75,6 +77,11 @@ export function ShopItemCard({ item, coins, active }: ShopItemCardProps) {
             onClick={() => run(() => setAccent(active ? null : item.id), "shop.applied")}
           >
             {active ? t("shop.stopUsing") : t("shop.use")}
+          </Button>
+        ) : isCompanionId(item.id) ? (
+          // Buying a pet does not switch companions (companion-pet spec §3.1): choose it there
+          <Button size="sm" variant="outline" asChild>
+            <Link href="/garden#companion">{t("shop.choosePet")}</Link>
           </Button>
         ) : (
           <span className="mono-label flex items-center gap-1">

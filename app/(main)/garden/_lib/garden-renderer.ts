@@ -43,6 +43,7 @@ import {
   type Point,
 } from "@/lib/garden/layout";
 import { ISLAND_MODEL, PIPO_MODEL, modelUrl, plantSize } from "@/lib/garden/models";
+import { COMPANIONS } from "@/lib/mascot/companions";
 import { closestOnPath, pathLength, pointAt } from "@/lib/garden/path";
 import { createPetBehaviour, type PetWorld } from "@/lib/garden/pet-behaviour";
 import type { PetId } from "@/lib/garden/pets";
@@ -57,7 +58,7 @@ import type { SceneModel } from "@/lib/garden/scene-model";
 
 import { ParticleLayer, ShapeBook } from "./pets/particles";
 import { createPetView, type PetLook } from "./pets/pet-view";
-import { createShibaWalker, type ShibaWalker } from "./shiba-walker";
+import { createCompanionWalker, type CompanionWalker } from "./shiba-walker";
 import { Billboard, anchoredCard, blobShadow, shadowTexture } from "./three/billboard";
 import { DEFAULT_YAW, fitGardenCamera, gardenCamera, toWorld } from "./three/camera";
 
@@ -86,9 +87,7 @@ export interface GardenRenderer {
 
 /** Height of each pet model, px (the 2D frames were about this tall). */
 const PET_HEIGHT: Record<string, number> = {
-  "pet-ember-lava": 34,
   "pet-sakura-mochi": 42,
-  "pet-moss-jelly": 40,
   "pet-cloud": 36,
 };
 /** Pipo, the pets and decorations are drawn this much bigger than their 2D art. */
@@ -408,7 +407,7 @@ export async function createGardenRenderer(
     garden.add(view.root);
     return view;
   });
-  let shiba: ShibaWalker | null = null;
+  let walker: CompanionWalker | null = null;
 
   // --- Falling petals --------------------------------------------------------------------
   const petals: { sprite: Sprite; vx: number; vy: number; age: number }[] = [];
@@ -616,13 +615,13 @@ export async function createGardenRenderer(
       if (events.includes("skill")) options.onPetSkill?.(view.id);
       view.render(dt, petWorld, placeAt(view.behaviour.distance), camera, garden.rotation.y);
     }
-    shiba?.update(dt, placeAt, garden.rotation.y);
+    walker?.update(dt, placeAt, garden.rotation.y);
     // A tree standing in front of Pipo or a pet fades so they stay visible behind it
     walkers.length = 0;
     walkers.push({ object: pipo, depth: depthOf(place.at.x, place.at.y) });
-    if (shiba) {
-      const at = pointAt(shiba.distance());
-      walkers.push({ object: shiba.root, depth: depthOf(at.x, at.y) });
+    if (walker) {
+      const at = pointAt(walker.distance());
+      walkers.push({ object: walker.root, depth: depthOf(at.x, at.y) });
     }
     for (const view of pets) {
       const at = pointAt(view.behaviour.distance);
@@ -725,7 +724,7 @@ export async function createGardenRenderer(
     | { kind: "tree"; id: string }
     | { kind: "pet"; id: PetId }
     | { kind: "pipo" }
-    | { kind: "shiba" }
+    | { kind: "companion" }
     | null;
   const pick = (event: PointerEvent | MouseEvent): Picked => {
     const rect = canvas.getBoundingClientRect();
@@ -736,9 +735,9 @@ export async function createGardenRenderer(
     raycaster.setFromCamera(pointer, camera);
     for (const hit of raycaster.intersectObjects(pickables, true)) {
       for (let node: Object3D | null = hit.object; node; node = node.parent) {
-        const { treeId, petId, pipo: isPipo, shiba: isShiba } = node.userData;
+        const { treeId, petId, pipo: isPipo, companion: isCompanion } = node.userData;
         if (isPipo === true) return { kind: "pipo" };
-        if (isShiba === true) return { kind: "shiba" };
+        if (isCompanion === true) return { kind: "companion" };
         if (typeof treeId === "string") return { kind: "tree", id: treeId };
         const view =
           typeof petId === "string" ? pets.find((candidate) => candidate.id === petId) : undefined;
@@ -787,7 +786,7 @@ export async function createGardenRenderer(
     if (picked?.kind === "tree") options.onTreeSelect(picked.id);
     else if (picked?.kind === "pipo") greetPipo();
     else if (picked?.kind === "pet") triggerPetSkill(picked.id);
-    else if (picked?.kind === "shiba") shiba?.greet();
+    else if (picked?.kind === "companion") walker?.greet();
   };
   let hoverQueued = false;
   const onMove = (event: PointerEvent) => {
@@ -817,24 +816,26 @@ export async function createGardenRenderer(
   loop();
 
   let destroyed = false;
-  // The mascot Shiba is heavy (2 MB, skinned), so it only starts loading once the garden is
-  // on screen and walks in when ready; its shaders compile in the background first so
+  // A rigged companion is heavy (2–3 MB, skinned), so it only starts loading once the garden
+  // is on screen and walks in when ready; its shaders compile in the background first so
   // stepping onto the path does not freeze a frame. The garden works without it.
-  const shibaLoading = MASCOT_OFF
-    ? Promise.resolve(null)
-    : createShibaWalker({ pathLength: pathLength(), moving, random });
-  void shibaLoading.then(async (walker) => {
-    if (!walker) return;
+  const rigged = model.walker ? COMPANIONS[model.walker] : null;
+  const walkerLoading =
+    MASCOT_OFF || rigged?.kind !== "rigged"
+      ? Promise.resolve(null)
+      : createCompanionWalker(rigged, { pathLength: pathLength(), moving, random });
+  void walkerLoading.then(async (loaded) => {
+    if (!loaded) return;
     if (!destroyed)
-      await renderer.compileAsync(walker.root, camera, scene).catch(() => walker.root);
+      await renderer.compileAsync(loaded.root, camera, scene).catch(() => loaded.root);
     if (destroyed) {
-      walker.dispose();
+      loaded.dispose();
       return;
     }
-    makePickable(walker.root);
-    garden.add(walker.root);
-    pickables.push(walker.root);
-    shiba = walker;
+    makePickable(loaded.root);
+    garden.add(loaded.root);
+    pickables.push(loaded.root);
+    walker = loaded;
   });
 
   // Nothing animates in a hidden tab
@@ -870,7 +871,7 @@ export async function createGardenRenderer(
       canvas.removeEventListener("click", onClick);
       canvas.removeEventListener("pointermove", onMove);
       petFx.dispose();
-      shiba?.dispose();
+      walker?.dispose();
       const textures = new Set<Texture>([...pictureById.values(), shadows]);
       scene.traverse((node) => {
         if (node instanceof Mesh || node instanceof Sprite) {

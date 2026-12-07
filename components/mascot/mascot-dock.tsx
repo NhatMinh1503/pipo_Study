@@ -4,15 +4,17 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore } from "react";
 
+import type { CompanionId } from "@/lib/mascot/companions";
 import { useMascotStore } from "@/lib/stores/mascot";
 import { cn } from "@/lib/utils";
 
 import { MascotBubble } from "./mascot-bubble";
 import { MASCOT_OFF } from "./mascot-flag";
+import { useCompanionName } from "./use-companion-name";
 import { prefersReducedMotion, useShibaMascot } from "./use-shiba-mascot";
 
 /**
- * Pages without the corner Shiba: the garden has its own walking on the island, and the
+ * Pages without the corner companion: the garden has its own walking on the island, and the
  * dictation screen keeps its play / check bar pinned to the bottom on phones.
  */
 const HIDDEN_ON = [/^\/garden/, /^\/lessons\/[^/]+\/dictation/];
@@ -21,12 +23,18 @@ const DASH_MS = 750;
 
 const noop = () => () => {};
 
+interface MascotDockProps {
+  /** The learner's companion pet (companion-pet spec §3.1); the Shiba by default. */
+  companion: CompanionId;
+}
+
 /**
- * The Shiba in the bottom-right corner of every signed-in page. It idles, fidgets, reacts to
- * what the learner does (see lib/stores/mascot), and dashes off to the garden when tapped.
+ * The companion in the bottom-right corner of every signed-in page. It idles, fidgets, reacts
+ * to what the learner does (see lib/stores/mascot), and dashes off to the garden when tapped.
  */
-export function MascotDock() {
+export function MascotDock({ companion }: MascotDockProps) {
   const t = useTranslations("mascot");
+  const nameOf = useCompanionName();
   const pathname = usePathname();
   const router = useRouter();
   const enabled = useMascotStore((state) => state.enabled);
@@ -36,14 +44,14 @@ export function MascotDock() {
     () => true,
     () => false,
   );
-  // The page the dash started from; back on any other page the Shiba stands in its corner
+  // The page the dash started from; back on any other page the companion stands in its corner
   const [dashFrom, setDashFrom] = useState<string | null>(null);
   const dashing = dashFrom === pathname;
   const host = useRef<HTMLDivElement>(null);
 
   const hiddenHere = HIDDEN_ON.some((pattern) => pattern.test(pathname));
   const active = !MASCOT_OFF && hydrated && enabled && !hiddenHere;
-  const { line, status, react } = useShibaMascot(host, active);
+  const { line, status, react } = useShibaMascot(host, active, companion);
 
   if (!active || status === "failed") return null;
 
@@ -75,12 +83,12 @@ export function MascotDock() {
         onMouseEnter={() => {
           if (!line) react("greet");
         }}
-        aria-label={t("open")}
-        title={t("open")}
+        aria-label={t("open", { name: nameOf(companion) })}
+        title={t("open", { name: nameOf(companion) })}
         disabled={status !== "ready" || dashing}
         className={cn(
           "absolute inset-x-[18%] top-[22%] bottom-[6%] cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-          // Nothing to tap until the Shiba is drawn; until then clicks reach the page below
+          // Nothing to tap until the companion is drawn; until then clicks reach the page below
           status === "ready" && !dashing ? "pointer-events-auto" : "pointer-events-none",
         )}
       />

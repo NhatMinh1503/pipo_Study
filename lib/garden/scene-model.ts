@@ -9,7 +9,9 @@ import {
   type GroundPoint,
   type Point,
 } from "./layout";
-import { decorModelId, gardenPets, petModelId, treeModelId } from "./models";
+import { COMPANIONS, type CompanionId } from "@/lib/mascot/companions";
+
+import { decorModelId, petModelId, treeModelId } from "./models";
 import { closestOnPath } from "./path";
 import { petFrames, type PetId } from "./pets";
 import type { PipoStop } from "./pipo-machine";
@@ -32,8 +34,8 @@ export interface SceneInput {
   /** Decorations placed in this garden's slots (spec §3.5). */
   decorations?: readonly SceneDecoration[];
   hasPond: boolean;
-  /** Owned pets, in catalog order (see ownedPets). */
-  pets?: readonly PetId[];
+  /** The learner's companion pet; the only animal in the garden (companion-pet spec §3.1). */
+  companion?: CompanionId;
   /** Owns the red bridge (the island model has one over its pond). */
   hasBridge?: boolean;
   /** Today had study activity: mature sakura are in bloom. */
@@ -63,8 +65,10 @@ export interface SceneModel {
   decorSlots: readonly GroundPoint[];
   /** Koi swim in the island's pond once the learner owns the pond. */
   koi: { center: GroundPoint; orbit: Point } | null;
-  /** Pets roaming the path (those with a 3D model), spread out along it, walking both ways. */
+  /** The companion when it is a clay slime, roaming the path with its pet behaviour. */
   pets: ScenePet[];
+  /** The companion when it is a rigged animal, walking the path (loaded after the garden). */
+  walker: CompanionId | null;
   /** Places Pipo may stop: viewing spots next to mature trees beside the path. */
   stops: PipoStop[];
   /** Blooming sakura petals fall from (the base of the tree; the renderer adds the canopy). */
@@ -129,6 +133,10 @@ export function buildSceneModel(input: SceneInput): SceneModel {
     ...[...benchStops].map((distance) => ({ distance, kind: "bench" as const })),
   ].sort((a, b) => a.distance - b.distance);
 
+  const companionId = input.companion ?? "shiba";
+  const companion = COMPANIONS[companionId];
+  const slime: PetId | null = companion.kind === "slime" ? companion.pet : null;
+
   const petalSources = onIsland
     .filter((tree) => isBlooming(tree, input.studiedToday))
     .map((tree) => plotPoint(tree.plot));
@@ -139,13 +147,18 @@ export function buildSceneModel(input: SceneInput): SceneModel {
     decorations,
     decorSlots: DECOR_SLOTS,
     koi: input.hasPond ? { center: POND, orbit: KOI_ORBIT } : null,
-    pets: gardenPets(input.pets ?? []).map((id, index, all) => ({
-      id,
-      frames: petFrames(id),
-      model: petModelId(id),
-      start: (index + 0.5) / all.length,
-      direction: index % 2 === 0 ? -1 : 1,
-    })),
+    pets: slime
+      ? [
+          {
+            id: slime,
+            frames: petFrames(slime),
+            model: petModelId(slime),
+            start: 0.5,
+            direction: -1,
+          },
+        ]
+      : [],
+    walker: companion.kind === "rigged" ? companionId : null,
     stops,
     petalSources,
   };

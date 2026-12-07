@@ -94,22 +94,12 @@ export function plantSize(modelId: string): PlantSize {
 
 /** Pets that have a 3D model; the others (peach, water) are left out of the garden for now. */
 const PET_MODEL: Partial<Record<PetId, string>> = {
-  "pet-slime-ember": "pet-ember-lava",
   "pet-slime-sakura": "pet-sakura-mochi",
-  "pet-slime-moss": "pet-moss-jelly",
   "pet-slime-cloud": "pet-cloud",
 };
 
 export function petModelId(id: PetId): string | null {
   return PET_MODEL[id] ?? null;
-}
-
-/**
- * Pets shown in the garden: only those with a 3D model. Minh asked to drop the 2D pets
- * (26/11/2026); the others come back as their clay models are made.
- */
-export function gardenPets(pets: readonly PetId[]): PetId[] {
-  return pets.filter((id) => petModelId(id) !== null);
 }
 
 export function modelUrl(id: string): string {
