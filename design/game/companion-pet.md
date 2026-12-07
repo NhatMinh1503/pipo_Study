@@ -68,6 +68,7 @@ Giữ các sự kiện của Shiba (`greet`, `correct`, `acceptable`, `incorrect
 - 2 loài mới trong `tree_species`: `flower`, `mushroom`. Hạt `seed-flower`, `seed-mushroom`, **120 Coins** mỗi hạt (như sồi, anh đào). Mua hạt là loài tự mở (`can_plant_species` giữ nguyên).
 - Luật trồng giữ nguyên: 1 phiên hoàn thành = 1 bụi trưởng thành ở ô trống đầu tiên. Bụi dùng chung ô với cây.
 - 3D trong vườn: hoa `sprout` (mầm chung) → `flower-2` → `flower-3` → `flower-4`; nấm **có mầm riêng** `mushroom-1` → `mushroom-2` → `mushroom-3` → `mushroom-4`.
+- Bụi thấp và rộng hơn cây: trong vườn cao 24 / 34 / 44 / 54 px (cây: 26 / 58 / 86 / 124), trang Pomodoro 26 / 34 / 44% khung (cây: 32 / 46 / 64%).
 - Trang Pomodoro dùng ảnh 2D vẽ tay 3 giai đoạn như các cây khác (`/pomodoro/tree-<loài>-<giai đoạn>.webp`). Vẽ 6 ảnh mới bằng Gemini theo đúng style ảnh cây hiện có. **[Chốt]** Giai đoạn giữa: hoa = bụi nụ, nấm = 2 cây nấm.
 - Không có luật "nở theo ngày" như anh đào. **[Chốt]**
 
@@ -169,8 +170,8 @@ Không thêm streak, mục tiêu hay sự kiện. Thú cưng chỉ khuếch đ�
 
 ### 12.4 Task (mỗi task một PR)
 
-1. **T1 · Dữ liệu:** migration (§12.1) + pgTAP + types + catalog Shop + tên i18n. Shop ẩn món `available = false`.
-2. **T2 · Bụi hoa & nấm:** model 3D vườn, 6 ảnh Pomodoro, ảnh hạt trong Shop, bộ chọn loài.
+1. **T1 · Dữ liệu:** migration (§12.1) + pgTAP + types + catalog Shop + tên i18n. Shop ẩn món `available = false`. ✅ 2026-12-03 (PR #31)
+2. **T2 · Bụi hoa & nấm:** model 3D vườn, 6 ảnh Pomodoro, ảnh hạt trong Shop, bộ chọn loài. ✅ 2026-12-07
 3. **T3 · Bạn đồng hành:** `companions.ts`, máy trạng thái chung, vườn chỉ vẽ 1 con, góc vẽ đúng con đã chọn, bộ chọn ở vườn + Cài đặt, model Cáo và Thỏ, E2E.
 
 Thứ tự: T1 làm ngay (không cần file 3D). T2 và T3 làm khi đã có file GLB.

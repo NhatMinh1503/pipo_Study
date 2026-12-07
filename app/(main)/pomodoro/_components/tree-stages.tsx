@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import type { TreeSpecies, TreeStage } from "@/lib/garden/growth";
 import { cn } from "@/lib/utils";
 
-import { STAGE_HEIGHT, treeImage } from "./growing-tree-scene";
+import { stageHeight, treeImage } from "./growing-tree-scene";
 
 const STAGES: readonly TreeStage[] = ["sprout", "sapling", "mature"];
 
@@ -46,8 +46,11 @@ export function TreeStages({ species, current }: TreeStagesProps) {
                 <img
                   src={treeImage(species, stage)}
                   alt=""
-                  className="w-auto"
-                  style={{ height: `${(STAGE_HEIGHT[stage] / STAGE_HEIGHT.mature) * 4}rem` }}
+                  // A wide bush shrinks to fit its column instead of spilling over
+                  className="w-auto max-w-full object-contain object-bottom"
+                  style={{
+                    height: `${(stageHeight(species, stage) / stageHeight(species, "mature")) * 4}rem`,
+                  }}
                 />
               </span>
               <span className={cn("text-center text-xs", active && "font-semibold")}>

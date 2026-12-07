@@ -1,4 +1,4 @@
-import type { TreeSpecies, TreeStage } from "@/lib/garden/growth";
+import { isBush, type TreeSpecies, type TreeStage } from "@/lib/garden/growth";
 import type { TreeLayer } from "@/lib/pomodoro/grow";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,13 @@ export const treeImage = (species: TreeSpecies, stage: TreeStage) =>
   `/pomodoro/tree-${species}-${stage}.webp`;
 
 /** Height of each stage as a share of the scene, so the tree visibly grows up. */
-export const STAGE_HEIGHT: Record<TreeStage, number> = { sprout: 32, sapling: 46, mature: 64 };
+const TREE_STAGE_HEIGHT: Record<TreeStage, number> = { sprout: 32, sapling: 46, mature: 64 };
+/** A bush stays low and wide; at tree height it would fill the meadow. */
+const BUSH_STAGE_HEIGHT: Record<TreeStage, number> = { sprout: 26, sapling: 34, mature: 44 };
+
+export function stageHeight(species: TreeSpecies, stage: TreeStage): number {
+  return (isBush(species) ? BUSH_STAGE_HEIGHT : TREE_STAGE_HEIGHT)[stage];
+}
 /** Where the tree stands, from the bottom of the scene (on the meadow, below the hills). */
 const GROUND_BOTTOM = 12;
 
@@ -33,6 +39,8 @@ const LEAF_COLOURS: Record<TreeSpecies, string[]> = {
   // The maple species is drawn as an oak now (lib/garden/models.ts)
   maple: ["#6f9f45", "#557f35", "#93bf62"],
   sakura: ["#f8b4c6", "#f48c9c", "#fde0e8"],
+  flower: ["#f6b8cf", "#c9b3e6", "#9cc29a"],
+  mushroom: ["#9cbf6a", "#7fa356", "#e8d9b5"],
 };
 const LEAVES = [
   { top: 30, duration: 11, delay: 0, flutter: 1.7 },
@@ -144,7 +152,7 @@ export function GrowingTreeScene({
             "absolute left-1/2 -translate-x-1/2 transition-[height] duration-700 ease-out",
             withered && "anim-wither",
           )}
-          style={{ bottom: `${GROUND_BOTTOM}%`, height: `${STAGE_HEIGHT[tree.stage]}%` }}
+          style={{ bottom: `${GROUND_BOTTOM}%`, height: `${stageHeight(species, tree.stage)}%` }}
         >
           {/* the outer box bends from the base in the wind, the inner one breathes */}
           <div className={cn("h-full origin-bottom", moving && "anim-tree-sway")}>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canPlant, isBlooming, sessionsToMature, stageFor, treeAssetId } from "./growth";
+import { canPlant, isBlooming, isBush, sessionsToMature, stageFor, treeAssetId } from "./growth";
 
 // garden-scene spec §3.1–3.3, §4.1 (test case #1)
 describe("tree growth", () => {
@@ -36,5 +36,13 @@ describe("tree growth", () => {
     expect(canPlant("sakura", [])).toBe(false);
     expect(canPlant("sakura", ["seed-sakura"])).toBe(true);
     expect(canPlant("maple", ["seed-sakura"])).toBe(false);
+  });
+
+  it("needs a seed for each bush, and knows a bush from a tree", () => {
+    expect(canPlant("flower", [])).toBe(false);
+    expect(canPlant("flower", ["seed-flower"])).toBe(true);
+    expect(canPlant("mushroom", ["seed-flower"])).toBe(false);
+    expect(isBush("mushroom")).toBe(true);
+    expect(isBush("sakura")).toBe(false);
   });
 });

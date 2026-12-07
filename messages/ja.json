@@ -468,7 +468,9 @@
       "pine": "黒松",
       "bamboo": "竹",
       "maple": "オーク",
-      "sakura": "桜"
+      "sakura": "桜",
+      "flower": "花の茂み",
+      "mushroom": "きのこの群れ"
     },
     "sceneLabel": "知識の庭：木 {count} 本、育成中 {growing} 本",
     "sceneError": "この端末では庭を表示できません。木の一覧は下にあります。",
@@ -723,6 +725,14 @@
       "seed-sakura": {
         "name": "桜の種",
         "description": "桜が植えられるように。育った桜は勉強した日に花が咲きます。"
+      },
+      "seed-flower": {
+        "name": "花の茂みの種",
+        "description": "花の茂みが植えられるように。つぼみから、ピンクと薄紫の花でいっぱいの茂みに育ちます。"
+      },
+      "seed-mushroom": {
+        "name": "きのこの胞子",
+        "description": "きのこの群れが植えられるように。小さなきのこ一本から、赤やオレンジのきのこの群れに育ちます。"
       },
       "deco-torii": {
         "name": "鳥居",
