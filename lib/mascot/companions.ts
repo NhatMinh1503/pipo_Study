@@ -1,6 +1,6 @@
 import type { PetId } from "@/lib/garden/pets";
 
-import type { ShibaClip } from "./shiba-machine";
+import type { MascotMove } from "./mascot-machine";
 
 /**
  * The learner's one companion pet, shown in the corner of every page and in the garden
@@ -13,14 +13,14 @@ export type CompanionId = (typeof COMPANION_IDS)[number];
 export type CompanionItemId = Exclude<CompanionId, "shiba">;
 
 /**
- * A rigged animal. The mascot machine plays four moves named after the Shiba's own clips
- * (idle, wag, eat, run); `clips` says which clip of this model plays each move.
+ * A rigged animal. The mascot machine plays four moves (idle, cheer, treat, run); `clips`
+ * says which clip of this model plays each move.
  */
 export interface RiggedCompanion {
   kind: "rigged";
   /** Model under public/mascot, clips renamed when it was optimised. */
   url: string;
-  clips: Record<ShibaClip, string>;
+  clips: Record<MascotMove, string>;
   /** How it moves along the garden path: clip, clip speed and ground speed (px/s). */
   walk: { clip: string; timeScale: number; speed: number };
   /** Height in the garden, logical px. */
@@ -42,7 +42,7 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
   shiba: {
     kind: "rigged",
     url: "/mascot/shiba.glb",
-    clips: { idle: "idle", wag: "wag", eat: "eat", run: "run" },
+    clips: { idle: "idle", cheer: "wag", treat: "eat", run: "run" },
     // The run clip slowed down reads as a happy trot at walking speed
     walk: { clip: "run", timeScale: 0.55, speed: 10 },
     gardenHeight: 56,
@@ -52,7 +52,7 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
   "pet-fox": {
     kind: "rigged",
     url: "/mascot/fox.glb",
-    clips: { idle: "idle", wag: "sit", eat: "stretch", run: "run" },
+    clips: { idle: "idle", cheer: "sit", treat: "stretch", run: "run" },
     walk: { clip: "walk", timeScale: 1, speed: 13 },
     // Slimmer than the Shiba, so a little taller to look the same size
     gardenHeight: 68,

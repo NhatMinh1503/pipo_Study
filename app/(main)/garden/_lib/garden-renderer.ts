@@ -58,7 +58,7 @@ import type { SceneModel } from "@/lib/garden/scene-model";
 
 import { ParticleLayer, ShapeBook } from "./pets/particles";
 import { createPetView, type PetLook } from "./pets/pet-view";
-import { createCompanionWalker, type CompanionWalker } from "./shiba-walker";
+import { createCompanionWalker, type CompanionWalker } from "./companion-walker";
 import { Billboard, anchoredCard, blobShadow, shadowTexture } from "./three/billboard";
 import { DEFAULT_YAW, fitGardenCamera, gardenCamera, toWorld } from "./three/camera";
 

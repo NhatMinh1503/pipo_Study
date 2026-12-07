@@ -151,7 +151,7 @@ Không thêm streak, mục tiêu hay sự kiện. Thú cưng chỉ khuếch đ�
 
 - `lib/mascot/companions.ts` (thuần, có test): mỗi con một cấu hình (file model, chiều cao, kiểu: có xương / slime, map sự kiện → động tác).
 - Máy trạng thái Shiba thành máy trạng thái chung cho con có xương. Slime ở góc dùng chuyển động thủ tục (nhún, nhảy, xoay).
-- Vườn: chỉ vẽ bạn đồng hành. Con có xương đi bằng walker chung (từ `shiba-walker.ts`); slime dùng `PetBehaviour` sẵn có.
+- Vườn: chỉ vẽ bạn đồng hành. Con có xương đi bằng walker chung (`companion-walker.ts`, trước là `shiba-walker.ts`); slime dùng `PetBehaviour` sẵn có.
 - Model: `public/mascot/fox.glb` (WebP 2048, meshopt, đổi tên clip); `public/garden3d/{flower-2..4, mushroom-1..4}.glb`.
 
 ### 12.3 Test case

@@ -13,15 +13,15 @@ import {
   storedCompanion,
   type RiggedCompanion,
 } from "./companions";
-import { DEFAULT_DURATIONS, initialShiba, reactShiba, type ShibaEvent } from "./shiba-machine";
+import { DEFAULT_DURATIONS, initialMascot, reactMascot, type MascotEvent } from "./mascot-machine";
 
 /** The clip a rigged companion plays for an app event. */
-function clipForEvent(companion: RiggedCompanion, event: ShibaEvent): string {
-  const move = reactShiba(
-    initialShiba(() => 0),
+function clipForEvent(companion: RiggedCompanion, event: MascotEvent): string {
+  const move = reactMascot(
+    initialMascot(() => 0),
     event,
     DEFAULT_DURATIONS,
-  ).clip;
+  ).move;
   return companion.clips[move];
 }
 

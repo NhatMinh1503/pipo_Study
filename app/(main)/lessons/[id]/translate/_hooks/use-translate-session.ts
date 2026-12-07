@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ApiError } from "@/lib/api/http";
 import { useVerifyTranslation } from "@/lib/api/use-verify-translation";
 import type { LessonWorkspace, WorkspaceSentence } from "@/lib/lessons/workspace";
-import type { ShibaEvent } from "@/lib/mascot/shiba-machine";
+import type { MascotEvent } from "@/lib/mascot/mascot-machine";
 import type { Verdict, VerifyTranslationResponse } from "@/lib/schemas/translation";
 import { mascotReact } from "@/lib/stores/mascot";
 
@@ -25,7 +25,7 @@ const ERROR_KEYS: Record<string, string> = {
 };
 
 /** How the corner mascot answers each grade. */
-const VERDICT_EVENT: Record<Verdict, ShibaEvent> = {
+const VERDICT_EVENT: Record<Verdict, MascotEvent> = {
   exact: "correct",
   acceptable: "acceptable",
   incorrect: "incorrect",

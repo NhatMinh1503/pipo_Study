@@ -1,9 +1,14 @@
 import { Group, type Object3D } from "three";
 
-import { createCompanionRig } from "@/components/mascot/shiba-rig";
+import { createCompanionRig } from "@/components/mascot/companion-rig";
 import type { RiggedCompanion } from "@/lib/mascot/companions";
-import { initialShiba, reactShiba, stepShiba, type ShibaState } from "@/lib/mascot/shiba-machine";
-import { initialShibaWalk, stepShibaWalk, type ShibaWalkState } from "@/lib/mascot/shiba-walk";
+import {
+  initialMascot,
+  reactMascot,
+  stepMascot,
+  type MascotMood,
+} from "@/lib/mascot/mascot-machine";
+import { initialWalk, stepWalk, type WalkState } from "@/lib/mascot/companion-walk";
 
 /** Walks just off the middle of the path so it does not sit inside Pipo. */
 const LANE = -6;
@@ -23,7 +28,7 @@ export interface CompanionWalker {
   root: Object3D;
   /** Distance along the path, for depth sorting with the trees. */
   distance: () => number;
-  /** A tap: a happy tail wag. */
+  /** A tap: a happy cheer (the Shiba wags its tail, the fox sits up). */
   greet: () => void;
   update: (dt: number, place: (distance: number) => WalkerPlace, gardenYaw: number) => void;
   dispose: () => void;
@@ -46,24 +51,24 @@ export async function createCompanionWalker(
   root.userData.companion = true;
   root.add(rig.root);
 
-  let walk: ShibaWalkState = initialShibaWalk(0.6, pathLength);
-  let mood: ShibaState = initialShiba(random);
+  let walk: WalkState = initialWalk(0.6, pathLength);
+  let mood: MascotMood = initialMascot(random);
   let yaw = 0;
 
   return {
     root,
     distance: () => walk.distance,
     greet: () => {
-      mood = reactShiba(mood, "greet", rig.durations);
+      mood = reactMascot(mood, "greet", rig.durations);
     },
     update: (dt, place, gardenYaw) => {
-      const reacting = mood.clip !== "idle";
-      walk = stepShibaWalk(walk, dt, pathLength, random, reacting || !moving, companion.walk.speed);
+      const reacting = mood.move !== "idle";
+      walk = stepWalk(walk, dt, pathLength, random, reacting || !moving, companion.walk.speed);
       // Fidgets only happen while sitting; a reaction always plays out to its end
-      mood = stepShiba(mood, walk.rest > 0 || reacting ? dt : 0, rig.durations, random, !moving);
+      mood = stepMascot(mood, walk.rest > 0 || reacting ? dt : 0, rig.durations, random, !moving);
       const trotting = moving && !reacting && walk.rest === 0;
       if (trotting) rig.play("walk", companion.walk.timeScale);
-      else rig.play(mood.clip);
+      else rig.play(mood.move);
 
       const at = place(walk.distance);
       // Step to the side of the path (perpendicular to it)

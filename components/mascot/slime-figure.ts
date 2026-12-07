@@ -5,9 +5,9 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { modelUrl, petModelId } from "@/lib/garden/models";
 import { PETS } from "@/lib/garden/pets";
 import type { SlimeCompanion } from "@/lib/mascot/companions";
-import type { ShibaDurations } from "@/lib/mascot/shiba-machine";
+import type { MoveDurations } from "@/lib/mascot/mascot-machine";
 
-import type { CompanionRig, RigMove } from "./shiba-rig";
+import type { CompanionRig, RigMove } from "./companion-rig";
 
 /**
  * A clay slime in the corner. Slimes have no skeleton, so each move of the mascot machine is
@@ -16,7 +16,7 @@ import type { CompanionRig, RigMove } from "./shiba-rig";
  */
 
 /** Loop length of each move, seconds; the machine reads these like a model's clips. */
-const DURATIONS: ShibaDurations = { idle: 2.4, wag: 0.6, eat: 1.2, run: 0.8 };
+const DURATIONS: MoveDurations = { idle: 2.4, cheer: 0.6, treat: 1.2, run: 0.8 };
 
 /** Heights as a share of the slime's own height. */
 const HOP = 0.28;
@@ -71,7 +71,7 @@ export async function createSlimeFigure(
   let speed = 1;
 
   const pose = () => {
-    const loop = DURATIONS[move === "walk" ? "wag" : move];
+    const loop = DURATIONS[move === "walk" ? "cheer" : move];
     const phase = (time % loop) / loop;
     let lift = 0;
     let squash = 0;
@@ -80,11 +80,11 @@ export async function createSlimeFigure(
       // Floating pets bob in the air; the others breathe on the spot
       lift = floats ? HOVER * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2)) : 0;
       squash = floats ? 0 : BREATH * Math.sin(phase * Math.PI * 2);
-    } else if (move === "wag" || move === "walk") {
+    } else if (move === "cheer" || move === "walk") {
       lift = HOP * arc(phase);
       // Crouch before take-off and after landing
       squash = phase < 0.15 || phase > 0.85 ? 0.12 : -0.06;
-    } else if (move === "eat") {
+    } else if (move === "treat") {
       spin = phase * Math.PI * 2;
       squash = 0.1 * Math.sin(phase * Math.PI * 4);
     } else {

@@ -15,7 +15,11 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 import type { RiggedCompanion } from "@/lib/mascot/companions";
-import { DEFAULT_DURATIONS, type ShibaClip, type ShibaDurations } from "@/lib/mascot/shiba-machine";
+import {
+  DEFAULT_DURATIONS,
+  type MascotMove,
+  type MoveDurations,
+} from "@/lib/mascot/mascot-machine";
 
 /**
  * A rigged companion (the Shiba, the fox), made in Meshy with its quadruped skeleton. Meshy
@@ -26,9 +30,9 @@ import { DEFAULT_DURATIONS, type ShibaClip, type ShibaDurations } from "@/lib/ma
  */
 
 /** The mascot machine's four moves, plus walking along the garden path. */
-export type RigMove = ShibaClip | "walk";
+export type RigMove = MascotMove | "walk";
 
-const MOVES: readonly ShibaClip[] = ["idle", "wag", "eat", "run"];
+const MOVES: readonly MascotMove[] = ["idle", "cheer", "treat", "run"];
 /** Seconds to blend from one clip into the next so changes never snap. */
 const FADE_SECONDS = 0.3;
 
@@ -56,7 +60,7 @@ export interface CompanionRig {
   /** Turn this to face the companion somewhere (radians around Y). */
   turn: Group;
   /** Length of one loop of each move's clip, seconds. */
-  durations: ShibaDurations;
+  durations: MoveDurations;
   /** Blends into a move; calling it with the move already playing does nothing. */
   play: (move: RigMove, timeScale?: number) => void;
   update: (dt: number) => void;
@@ -115,7 +119,7 @@ export async function createCompanionRig(
 
   const mixer = new AnimationMixer(model);
   const actions = new Map<RigMove, AnimationAction>();
-  const durations: ShibaDurations = { ...DEFAULT_DURATIONS };
+  const durations: MoveDurations = { ...DEFAULT_DURATIONS };
   const add = (move: RigMove, name: string) => {
     const clip = findClip(gltf.animations, name);
     if (!clip) return;

@@ -7,7 +7,8 @@ const ids = Object.keys(GARDEN_ASSETS);
 // design/game/asset-prompts.md §7 and art-bible.md §6
 describe("garden asset manifest", () => {
   it("lists the garden art: trees, Pipo, pets, the painted ground and its decorations", () => {
-    expect(ids).toHaveLength(60);
+    // 60 until the moss slime and ember spirit (3 frames each) were retired
+    expect(ids).toHaveLength(54);
     expect(ids).toEqual(
       expect.arrayContaining(["bg-garden", "stone-a", "stone-b", "stone-c", "stone-d", "stone-e"]),
     );

@@ -5,14 +5,14 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import type { CompanionId } from "@/lib/mascot/companions";
 import {
   DEFAULT_DURATIONS,
-  initialShiba,
-  reactShiba,
-  stepShiba,
-  type ShibaDurations,
-  type ShibaEvent,
-  type ShibaLine,
-  type ShibaState,
-} from "@/lib/mascot/shiba-machine";
+  initialMascot,
+  reactMascot,
+  stepMascot,
+  type MoveDurations,
+  type MascotEvent,
+  type MascotLine,
+  type MascotMood,
+} from "@/lib/mascot/mascot-machine";
 import { useMascotStore } from "@/lib/stores/mascot";
 
 import type { MascotScene } from "./mascot-scene";
@@ -31,29 +31,29 @@ export function prefersReducedMotion(): boolean {
  * state machine every frame, and reacts to events from the mascot store (and to `react` for
  * taps). Choosing another companion swaps the scene.
  */
-export function useShibaMascot(
+export function useCompanionMascot(
   host: RefObject<HTMLDivElement | null>,
   active: boolean,
   companion: CompanionId,
 ) {
-  const [line, setLine] = useState<ShibaLine | null>(null);
+  const [line, setLine] = useState<MascotLine | null>(null);
   const [status, setStatus] = useState<"idle" | "ready" | "failed">("idle");
   const sceneRef = useRef<MascotScene | null>(null);
-  const stateRef = useRef<ShibaState | null>(null);
-  const durationsRef = useRef<ShibaDurations>(DEFAULT_DURATIONS);
+  const stateRef = useRef<MascotMood | null>(null);
+  const durationsRef = useRef<MoveDurations>(DEFAULT_DURATIONS);
   const reducedRef = useRef(false);
 
-  // Applies a new machine state: switches clip and bubble only when they change
-  const apply = (next: ShibaState) => {
+  // Applies a new machine state: switches move and bubble only when they change
+  const apply = (next: MascotMood) => {
     const previous = stateRef.current;
     stateRef.current = next;
-    if (previous?.clip !== next.clip) sceneRef.current?.play(next.clip);
+    if (previous?.move !== next.move) sceneRef.current?.play(next.move);
     if (previous?.line !== next.line) setLine(next.line);
   };
 
-  const react = (event: ShibaEvent) => {
-    const current = stateRef.current ?? initialShiba(Math.random);
-    apply(reactShiba(current, event, durationsRef.current));
+  const react = (event: MascotEvent) => {
+    const current = stateRef.current ?? initialMascot(Math.random);
+    apply(reactMascot(current, event, durationsRef.current));
   };
 
   useEffect(() => {
@@ -62,12 +62,12 @@ export function useShibaMascot(
     let cancelled = false;
     let still = 0;
     reducedRef.current = prefersReducedMotion();
-    stateRef.current = initialShiba(Math.random);
+    stateRef.current = initialMascot(Math.random);
 
     const tick = (dt: number) => {
       const current = stateRef.current;
       if (!current) return;
-      apply(stepShiba(current, dt, durationsRef.current, Math.random, reducedRef.current));
+      apply(stepMascot(current, dt, durationsRef.current, Math.random, reducedRef.current));
     };
 
     const timeout = window.setTimeout(() => {
@@ -86,7 +86,7 @@ export function useShibaMascot(
           }
           sceneRef.current = scene;
           durationsRef.current = scene.durations;
-          scene.play(stateRef.current?.clip ?? "idle");
+          scene.play(stateRef.current?.move ?? "idle");
           setStatus("ready");
           if (reducedRef.current) {
             still = window.setInterval(() => tick(STILL_TICK_MS / 1000), STILL_TICK_MS);

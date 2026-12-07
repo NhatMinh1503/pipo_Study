@@ -12,9 +12,9 @@ import {
 } from "three";
 
 import { COMPANIONS, type CompanionId } from "@/lib/mascot/companions";
-import type { ShibaClip, ShibaDurations } from "@/lib/mascot/shiba-machine";
+import type { MascotMove, MoveDurations } from "@/lib/mascot/mascot-machine";
 
-import { createCompanionRig, type CompanionRig } from "./shiba-rig";
+import { createCompanionRig, type CompanionRig } from "./companion-rig";
 import { createSlimeFigure } from "./slime-figure";
 
 /** Model height in world units; the camera is framed around it. */
@@ -31,8 +31,8 @@ const FAR = HEIGHT * 3.1;
 const SLIME_HEIGHT = 0.8;
 
 export interface MascotScene {
-  durations: ShibaDurations;
-  play: (clip: ShibaClip) => void;
+  durations: MoveDurations;
+  play: (move: MascotMove) => void;
   dispose: () => void;
 }
 
@@ -144,12 +144,12 @@ export async function createMascotScene(
 
   return {
     durations: rig.durations,
-    play: (clip) => {
+    play: (move) => {
       // Animals turn side-on to run; a slime jumps on the spot, still facing us
-      const sideways = clip === "run" && companion.kind === "rigged";
+      const sideways = move === "run" && companion.kind === "rigged";
       targetYaw = sideways ? RUN_YAW : FRONT_YAW;
       targetDistance = sideways ? FAR : NEAR;
-      rig.play(clip);
+      rig.play(move);
     },
     dispose: () => {
       stop();
