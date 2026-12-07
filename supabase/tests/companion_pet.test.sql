@@ -23,8 +23,8 @@ select results_eq(
   $$ select id, kind::text, price, available from public.shop_items
      where id in ('pet-bunny', 'pet-fox', 'seed-flower', 'seed-mushroom') order by sort_order $$,
   $$ values ('pet-bunny', 'pet', 180, false), ('pet-fox', 'pet', 220, false),
-            ('seed-flower', 'seed', 120, false), ('seed-mushroom', 'seed', 120, false) $$,
-  'the bunny, the fox and both bush seeds are listed at their prices, off sale until their models ship');
+            ('seed-flower', 'seed', 120, true), ('seed-mushroom', 'seed', 120, true) $$,
+  'the bunny and the fox are off sale until their models ship; both bush seeds are on sale');
 select is(
   (select companion_pet from public.profiles where user_id = 'c0c0c0c0-0000-4000-8000-00000000000a'),
   null, 'a new learner walks with the free Shiba');

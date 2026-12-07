@@ -1,7 +1,9 @@
 import { GAME } from "@/lib/game/config";
 
-export const TREE_SPECIES = ["pine", "bamboo", "maple", "sakura"] as const;
+export const TREE_SPECIES = ["pine", "bamboo", "maple", "sakura", "flower", "mushroom"] as const;
 export type TreeSpecies = (typeof TREE_SPECIES)[number];
+/** Species that grow into a low bush instead of a tree (companion-pet spec §3.4). */
+export const BUSH_SPECIES = ["flower", "mushroom"] as const satisfies readonly TreeSpecies[];
 export type TreeStage = "sprout" | "sapling" | "mature";
 
 export interface TreeGrowth {
@@ -37,6 +39,11 @@ export function canPlant(species: TreeSpecies, ownedItemIds: readonly string[]):
     GAME.garden.freeSpecies.some((free) => free === species) ||
     ownedItemIds.includes(`seed-${species}`)
   );
+}
+
+/** A bush stays low and wide, so it is drawn smaller than a tree at the same stage. */
+export function isBush(species: TreeSpecies): boolean {
+  return BUSH_SPECIES.some((bush) => bush === species);
 }
 
 export function isTreeSpecies(value: string): value is TreeSpecies {

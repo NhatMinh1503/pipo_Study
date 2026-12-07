@@ -468,7 +468,9 @@
       "pine": "Pinus Jepang",
       "bamboo": "Bambu",
       "maple": "Ek",
-      "sakura": "Sakura"
+      "sakura": "Sakura",
+      "flower": "Semak bunga",
+      "mushroom": "Rumpun jamur"
     },
     "sceneLabel": "Taman pengetahuan: {count} pohon, {growing} sedang tumbuh",
     "sceneError": "Taman tidak dapat ditampilkan di perangkat ini. Daftar pohon ada di bawah.",
@@ -723,6 +725,14 @@
       "seed-sakura": {
         "name": "Benih sakura",
         "description": "Membuka pohon sakura. Pohon yang sudah besar mekar di hari kamu belajar."
+      },
+      "seed-flower": {
+        "name": "Benih semak bunga",
+        "description": "Membuka semak bunga: kuncup hijau yang tumbuh menjadi gundukan bunga merah muda dan ungu."
+      },
+      "seed-mushroom": {
+        "name": "Spora jamur",
+        "description": "Membuka rumpun jamur: satu jamur kecil yang tumbuh menjadi rumpun jamur merah dan jingga."
       },
       "deco-torii": {
         "name": "Gerbang torii",

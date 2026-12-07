@@ -22,6 +22,12 @@ const SINGLE: Record<string, string> = {
   "deco-torii": "deco-torii",
   "deco-bridge": "deco-bridge",
 };
+/** Shop item → the Pomodoro painting that represents it (bushes have no 2D garden art). */
+const POMODORO = join(root, "public/pomodoro");
+const PAINTED: Record<string, string> = {
+  "seed-flower": "tree-flower-mature",
+  "seed-mushroom": "tree-mushroom-mature",
+};
 // Pet thumbnails (deco-slime, pet-slime-*) are cut from the painted pet sheet at full size,
 // because the garden sprites are too small to enlarge; they are not rebuilt here.
 
@@ -38,4 +44,6 @@ async function fit(input: Buffer | string, name: string): Promise<void> {
 
 mkdirSync(OUT, { recursive: true });
 for (const [item, asset] of Object.entries(SINGLE)) await fit(file(asset), item);
-console.log(`shop thumbnails: ${Object.keys(SINGLE).length} files in public/shop/`);
+for (const [item, art] of Object.entries(PAINTED)) await fit(join(POMODORO, `${art}.webp`), item);
+const count = Object.keys(SINGLE).length + Object.keys(PAINTED).length;
+console.log(`shop thumbnails: ${count} files in public/shop/`);

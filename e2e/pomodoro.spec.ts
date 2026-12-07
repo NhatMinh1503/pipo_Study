@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { grantCoins } from "./helpers/admin";
 import { createOnboardedUser } from "./helpers/auth";
 
 test.describe("pomodoro", () => {
@@ -60,6 +61,27 @@ test.describe("pomodoro", () => {
     await expect(page.getByText("Tập trung", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Bỏ cuộc (không nhận thưởng)" }).click();
     await expect(page.getByText("Sẵn sàng")).toBeVisible();
+  });
+
+  // companion-pet spec §12.3 test case #9: a bush seed bought in the shop unlocks the bush
+  test("buying the flower seed in the shop unlocks the flower bush", async ({ page }, testInfo) => {
+    const email = await createOnboardedUser(page, testInfo);
+    await grantCoins(email, 120);
+
+    await page.goto("/shop");
+    const seed = page.getByRole("article").filter({ hasText: "Hạt bụi hoa" });
+    await seed.getByRole("button", { name: "Mua" }).click();
+    await expect(page.getByText("Đã mua!")).toBeVisible();
+    await expect(page.getByLabel("Số Coins hiện có")).toHaveText("0");
+
+    await page.goto("/pomodoro");
+    const picker = page.getByRole("radiogroup", { name: "Cây sẽ trồng" });
+    await expect(picker.getByRole("radio", { name: /Bụi nấm/ })).toBeDisabled();
+    await picker.getByRole("radio", { name: /Bụi hoa/ }).check();
+    await expect(picker.getByRole("radio", { name: /Bụi hoa/ })).toBeChecked();
+    await page.getByRole("button", { name: "Bắt đầu 25 phút" }).click();
+    await expect(page.getByText("Tập trung", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Bỏ cuộc (không nhận thưởng)" }).click();
   });
 
   test("each session's length can be set, and leaving early wilts the tree", async ({

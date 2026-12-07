@@ -5,7 +5,7 @@ Agents read this before defining any value and propose changes instead of
 contradicting it. Only values the user (Minh) has approved go in the tables;
 proposals stay in the system's own design doc until approved.
 
-Last updated: 2026-12-03 (companion pet, flower and mushroom bushes, retired slimes)
+Last updated: 2026-12-07 (flower and mushroom seeds on sale)
 
 "Defined in" shows where the value lives **today**. `→ lib/game/config.ts` marks values
 that task T1 of `xp-levels.md` moves into the single config module. _(planned)_ means the
@@ -105,7 +105,7 @@ the first review of a new card, bonuses, Pomodoro, shop, battle, community.
 | Shop: pets (sakura mochi / bunny / cloud / fox)        | Coins    | 140 / 180 / 200 / 220       | — (one companion at a time; bunny and fox on sale once their models ship) | companion-pet §3.2                    |
 | Shop: peach / water spirits                            | Coins    | 90 / 100, **off sale**      | — (no 3D model yet; owners keep them)                                     | companion-pet §3.2                    |
 | Refund: moss slime / ember spirit (retired 2026-12-03) | Coins    | +100 / +160 once per owner  | one-time, idempotency key `refund:<item>`                                 | companion-pet §5                      |
-| Shop: tree seeds (maple, sakura, flower, mushroom)     | Coins    | 120 each                    | — (flower and mushroom on sale once their models ship)                    | garden-scene §3.2, companion-pet §3.4 |
+| Shop: tree seeds (maple, sakura, flower, mushroom)     | Coins    | 120 each                    | — (flower and mushroom on sale since 2026-12-07)                          | garden-scene §3.2, companion-pet §3.4 |
 | Welcome gift (new accounts)                            | Items    | deco-pond + deco-lantern    | free; accounts created while `welcome_gifts` row is active                | event 2026-11-10                      |
 | Shop: topic packs                                      | Coins    | 80 each                     | —                                                                         | S23 (DB)                              |
 

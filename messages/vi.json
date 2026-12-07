@@ -468,7 +468,9 @@
       "pine": "Thông Nhật",
       "bamboo": "Tre",
       "maple": "Sồi",
-      "sakura": "Anh đào"
+      "sakura": "Anh đào",
+      "flower": "Bụi hoa",
+      "mushroom": "Bụi nấm"
     },
     "sceneLabel": "Vườn tri thức: {count} cây, {growing} cây đang lớn",
     "sceneError": "Không hiển thị được khu vườn trên thiết bị này. Danh sách cây vẫn ở bên dưới.",
@@ -723,6 +725,14 @@
       "seed-sakura": {
         "name": "Hạt anh đào",
         "description": "Mở khoá cây anh đào. Cây trưởng thành nở hoa vào những ngày bạn học."
+      },
+      "seed-flower": {
+        "name": "Hạt bụi hoa",
+        "description": "Mở khoá bụi hoa: từ nụ xanh thành một khóm hoa hồng tím."
+      },
+      "seed-mushroom": {
+        "name": "Hạt bụi nấm",
+        "description": "Mở khoá bụi nấm: từ một cây nấm nhỏ thành cả khóm nấm đỏ cam."
       },
       "deco-torii": {
         "name": "Cổng torii",

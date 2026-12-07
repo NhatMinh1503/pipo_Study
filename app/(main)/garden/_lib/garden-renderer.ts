@@ -42,7 +42,7 @@ import {
   decorPoint,
   type Point,
 } from "@/lib/garden/layout";
-import { ISLAND_MODEL, PIPO_MODEL, modelUrl } from "@/lib/garden/models";
+import { ISLAND_MODEL, PIPO_MODEL, modelUrl, plantSize } from "@/lib/garden/models";
 import { closestOnPath, pathLength, pointAt } from "@/lib/garden/path";
 import { createPetBehaviour, type PetWorld } from "@/lib/garden/pet-behaviour";
 import type { PetId } from "@/lib/garden/pets";
@@ -84,10 +84,6 @@ export interface GardenRenderer {
 // World units are the logical px of the 2D garden (x across, y up, z toward the viewer), so
 // layout numbers, hop heights and particle speeds keep their meaning.
 
-/** Tree height in px for each step of growth: the shared sprout, then -2, -3 and -4. */
-const TREE_HEIGHT: Record<string, number> = { sprout: 26, "2": 58, "3": 86, "4": 124 };
-/** Widest a tree may be at each step, px, so a bushy model stays inside its plot like the concept. */
-const TREE_WIDTH: Record<string, number> = { sprout: 30, "2": 46, "3": 62, "4": 80 };
 /** Height of each pet model, px (the 2D frames were about this tall). */
 const PET_HEIGHT: Record<string, number> = {
   "pet-ember-lava": 34,
@@ -129,10 +125,6 @@ const DRAG_SLOP = 5;
 const SPIN_KEEP = 0.04;
 /** Raycasts only look at things that can be tapped. */
 const PICK_LAYER = 1;
-
-function treeStep(modelId: string): string {
-  return modelId === "sprout" ? "sprout" : (modelId.match(/-(\d)(?:-|$)/)?.[1] ?? "4");
-}
 
 /**
  * A copy of a model, scaled to `height` px (or less, so it is at most `width` px wide),
@@ -295,13 +287,9 @@ export async function createGardenRenderer(
 
   // --- Trees ---------------------------------------------------------------------------
   const trees = model.trees.map((tree) => {
-    const step = treeStep(tree.model);
-    const holder = placeModel(
-      getModel(tree.model),
-      TREE_HEIGHT[step] ?? 124,
-      true,
-      TREE_WIDTH[step] ?? 80,
-    );
+    // Sized by growth step, so a bushy model stays inside its plot like the concept
+    const size = plantSize(tree.model);
+    const holder = placeModel(getModel(tree.model), size.height, true, size.width);
     holder.position.copy(toWorld(tree.x, tree.y, tree.h - 1));
     // A little turn per plot so rows of the same tree do not look stamped
     holder.rotation.y = ((tree.plot * 37) % 360) * (Math.PI / 180);

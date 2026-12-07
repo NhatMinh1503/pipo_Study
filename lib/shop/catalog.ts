@@ -12,6 +12,8 @@ export const SHOP_ITEMS = {
   "theme-ocean": { kind: "theme", swatch: "#1f6577" },
   "seed-maple": { kind: "seed", image: "/shop/seed-maple.png" },
   "seed-sakura": { kind: "seed", image: "/shop/seed-sakura.png" },
+  "seed-flower": { kind: "seed", image: "/shop/seed-flower.png" },
+  "seed-mushroom": { kind: "seed", image: "/shop/seed-mushroom.png" },
   "deco-pond": { kind: "decoration", image: "/shop/deco-pond.png" },
   "deco-lantern": { kind: "decoration", image: "/shop/deco-lantern.png" },
   "deco-bench": { kind: "decoration", image: "/shop/deco-bench.png" },

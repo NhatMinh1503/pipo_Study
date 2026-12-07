@@ -468,7 +468,9 @@
       "pine": "Japanese pine",
       "bamboo": "Bamboo",
       "maple": "Oak",
-      "sakura": "Cherry"
+      "sakura": "Cherry",
+      "flower": "Flower bush",
+      "mushroom": "Mushroom patch"
     },
     "sceneLabel": "Knowledge garden: {count} trees, {growing} growing",
     "sceneError": "The garden can't be shown on this device. The tree list is below.",
@@ -723,6 +725,14 @@
       "seed-sakura": {
         "name": "Cherry seed",
         "description": "Unlocks the cherry tree. Grown trees bloom on days you study."
+      },
+      "seed-flower": {
+        "name": "Flower bush seed",
+        "description": "Unlocks the flower bush: green buds that grow into a pink and lilac mound."
+      },
+      "seed-mushroom": {
+        "name": "Mushroom spores",
+        "description": "Unlocks the mushroom patch: one little toadstool that grows into a red and orange cluster."
       },
       "deco-torii": {
         "name": "Torii gate",

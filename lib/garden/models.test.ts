@@ -3,7 +3,15 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { allModelIds, decorModelId, gardenPets, modelUrl, petModelId, treeModelId } from "./models";
+import {
+  allModelIds,
+  decorModelId,
+  gardenPets,
+  modelUrl,
+  petModelId,
+  plantSize,
+  treeModelId,
+} from "./models";
 
 describe("garden 3D models", () => {
   it("grows a shared sprout into a bigger model each session", () => {
@@ -23,6 +31,26 @@ describe("garden 3D models", () => {
     expect(treeModelId({ species: "sakura", sessions: 4 }, true)).toBe("sakura-4");
     expect(treeModelId({ species: "sakura", sessions: 4 }, false)).toBe("sakura-4-green");
     expect(treeModelId({ species: "sakura", sessions: 3 }, true)).toBe("sakura-3");
+  });
+
+  // companion-pet spec §12.3 test case #2
+  it("grows a flower bush from the shared sprout and a mushroom patch from its own seedling", () => {
+    expect(treeModelId({ species: "flower", sessions: 1 }, false)).toBe("sprout");
+    expect(treeModelId({ species: "flower", sessions: 2 }, true)).toBe("flower-2");
+    expect(treeModelId({ species: "flower", sessions: 4 }, true)).toBe("flower-4");
+    expect(treeModelId({ species: "mushroom", sessions: 1 }, false)).toBe("mushroom-1");
+    expect(treeModelId({ species: "mushroom", sessions: 3 }, false)).toBe("mushroom-3");
+    expect(treeModelId({ species: "mushroom", sessions: 4 }, false)).toBe("mushroom-4");
+  });
+
+  it("draws bushes lower and wider than trees at the same step", () => {
+    expect(plantSize("sprout")).toEqual({ height: 26, width: 30 });
+    expect(plantSize("oak-4")).toEqual({ height: 124, width: 80 });
+    expect(plantSize("sakura-4-green")).toEqual({ height: 124, width: 80 });
+    const bush = plantSize("flower-4");
+    expect(bush.height).toBeLessThan(plantSize("pine-4").height);
+    expect(plantSize("mushroom-4")).toEqual(bush);
+    expect(plantSize("mushroom-1").height).toBeLessThan(plantSize("mushroom-2").height);
   });
 
   it("has a model for the ember, sakura, moss and cloud pets", () => {
