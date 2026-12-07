@@ -71,6 +71,8 @@ test.describe("practice modes", () => {
         page.getByRole("dialog").getByRole("button", { name: "Đã có trong Sổ tay" }),
       ).toBeVisible();
       await page.keyboard.press("Escape");
+      // Let the popup finish closing, or the next word's popup makes two dialogs at once
+      await expect(page.getByRole("dialog")).toHaveCount(0);
     }
 
     await page.goto("/quiz");

@@ -33,6 +33,9 @@ export default defineConfig({
       // No Shiba mascot in E2E: in the corner it sits over bottom-right buttons, and in the
       // garden it adds draw work to software WebGL that is already near its limit on CI
       NEXT_PUBLIC_MASCOT: "off",
+      // CI runners draw WebGL in software: a full-quality garden holds the main thread for
+      // seconds at a time, so selects and buttons on the garden page stop responding
+      NEXT_PUBLIC_GARDEN_LITE: "1",
       NEXT_DIST_DIR: ".next-e2e",
       NEXT_PUBLIC_SITE_URL: BASE_URL,
     },
