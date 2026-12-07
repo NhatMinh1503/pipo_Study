@@ -100,6 +100,13 @@ const PIPO_GREET_JUMP = 22;
 /** Pipo squashes a little less than the slime. */
 const PIPO_SQUASH = 0.12;
 /**
+ * NEXT_PUBLIC_GARDEN_LITE=1 draws the garden cheaply for machines without a GPU (E2E on CI):
+ * no shadows or antialiasing, 1× pixels, and about ten frames a second, so the page around
+ * it keeps responding. The scene and every interaction stay the same.
+ */
+const LITE = process.env.NEXT_PUBLIC_GARDEN_LITE === "1";
+const LITE_FRAME_SECONDS = 0.1;
+/**
  * Pipo's height with its graduate cap, px (before FIGURE_SCALE). The cap is about a fifth of
  * it, so the chick's body stays a little bigger than the capless Pipo it replaced (40).
  */
@@ -185,13 +192,13 @@ export async function createGardenRenderer(
 
   // --- Renderer, scene, camera, light ------------------------------------------------
   const renderer = new WebGLRenderer({
-    antialias: true,
+    antialias: !LITE,
     alpha: true,
     powerPreference: "low-power",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(LITE ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = SRGBColorSpace;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !LITE;
   renderer.shadowMap.type = PCFSoftShadowMap;
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
@@ -814,9 +821,15 @@ export async function createGardenRenderer(
   // --- Loop ----------------------------------------------------------------------------------
   const clock = new Clock();
   let frame = 0;
+  let sinceRender = Infinity;
   const loop = () => {
-    update(Math.min(clock.getDelta(), 0.1));
-    renderer.render(scene, camera);
+    const dt = Math.min(clock.getDelta(), 0.1);
+    update(dt);
+    sinceRender += dt;
+    if (!LITE || sinceRender >= LITE_FRAME_SECONDS) {
+      renderer.render(scene, camera);
+      sinceRender = 0;
+    }
     frame = requestAnimationFrame(loop);
   };
   update(0);
