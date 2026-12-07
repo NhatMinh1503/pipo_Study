@@ -2,7 +2,7 @@ import "server-only";
 
 import { dayKey } from "@/lib/dashboard/days";
 import { GAME } from "@/lib/game/config";
-import type { TreeSpecies } from "@/lib/garden/growth";
+import { isTreeSpecies, type TreeSpecies } from "@/lib/garden/growth";
 import { isSlotDecoration } from "@/lib/garden/decorations";
 import { resolveGardenIndex } from "@/lib/garden/gardens";
 import { ownedPets, type PetId } from "@/lib/garden/pets";
@@ -47,9 +47,10 @@ export async function getGardenStatus(): Promise<GardenStatus> {
     supabase.from("purchases").select("item_id"),
   ]);
   return {
-    growing: growing.data
-      ? { species: growing.data.species, sessions: growing.data.sessions }
-      : null,
+    growing:
+      growing.data && isTreeSpecies(growing.data.species)
+        ? { species: growing.data.species, sessions: growing.data.sessions }
+        : null,
     ownedItemIds: (purchases.data ?? []).map((row) => row.item_id),
   };
 }
@@ -114,19 +115,29 @@ export async function getGardenScene(requested?: string | string[]): Promise<Gar
   return {
     gardenIndex,
     gardenCount,
+    // A species this build cannot draw yet is skipped instead of breaking the garden
     trees: rows
       .filter((row) => row.garden_index === gardenIndex)
-      .map((row) => ({
-        id: row.id,
-        plot: row.plot_index,
-        species: row.species,
-        sessions: row.sessions,
-        plantedAt: row.planted_at,
-        maturedAt: row.matured_at,
-        legacy: row.legacy,
-      })),
+      .flatMap((row) =>
+        isTreeSpecies(row.species)
+          ? [
+              {
+                id: row.id,
+                plot: row.plot_index,
+                species: row.species,
+                sessions: row.sessions,
+                plantedAt: row.planted_at,
+                maturedAt: row.matured_at,
+                legacy: row.legacy,
+              },
+            ]
+          : [],
+      ),
     totalTrees: rows.length,
-    growing: growing ? { species: growing.species, sessions: growing.sessions } : null,
+    growing:
+      growing && isTreeSpecies(growing.species)
+        ? { species: growing.species, sessions: growing.sessions }
+        : null,
     hasPond: owned.has("deco-pond"),
     pets: ownedPets(owned),
     hasBridge: owned.has("deco-bridge"),

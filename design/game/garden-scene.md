@@ -50,12 +50,14 @@ Biến trang `/garden` từ lưới icon thành **một khu vườn sống độ
 
 ### 3.2 Loài cây và hạt giống **[Chốt]**
 
-| Loài       | Mã       | Có sẵn?                  |
-| ---------- | -------- | ------------------------ |
-| Thông Nhật | `pine`   | ✅                       |
-| Tre        | `bamboo` | ✅                       |
-| Sồi        | `maple`  | Cần sở hữu `seed-maple`  |
-| Anh đào    | `sakura` | Cần sở hữu `seed-sakura` |
+| Loài       | Mã         | Có sẵn?                                                          |
+| ---------- | ---------- | ---------------------------------------------------------------- |
+| Thông Nhật | `pine`     | ✅                                                               |
+| Tre        | `bamboo`   | ✅                                                               |
+| Sồi        | `maple`    | Cần sở hữu `seed-maple`                                          |
+| Anh đào    | `sakura`   | Cần sở hữu `seed-sakura`                                         |
+| Bụi hoa    | `flower`   | Cần sở hữu `seed-flower` (thêm 03/12/2026, companion-pet §3.4)   |
+| Bụi nấm    | `mushroom` | Cần sở hữu `seed-mushroom` (thêm 03/12/2026, companion-pet §3.4) |
 
 - Server kiểm tra quyền dùng loài khi bắt đầu phiên; client chỉ hiển thị.
 - Hai món `seed-maple`, `seed-sakura` có trong shop từ 09/11/2026 (loại `seed`, 120 Coins mỗi hạt, migration `20261109070100_shop_garden_items.sql`). Mua hạt là loài tự mở.
@@ -103,6 +105,8 @@ Lưới **9×6 ô**, mẫu cố định (`T` = ô trồng cây, `D` = ô đồ t
 - Cầu gỗ đỏ (50), cổng torii (60), bé slime (90) có trong shop từ 09/11/2026, giá **[Đề xuất]**. Torii đặt vào ô trang trí; cầu bắc ngang hồ (cần có hồ); slime nhún nhảy dọc lối đi, không chiếm ô. (Slime thay cho con mèo theo yêu cầu của Minh ngày 09/11/2026.)
 
 ### 3.5b Thú cưng **[Chốt: mua bằng Coins, tất cả cùng đi chơi, mỗi con một kỹ năng]**
+
+> **Thay đổi 03/12/2026:** từ nay mỗi người học chỉ có **một thú cưng đồng hành** (vườn + góc mọi trang), Shiba miễn phí là mặc định; slime rêu và tinh linh than hồng bị gỡ (hoàn tiền); tinh linh đào và nước tạm ngừng bán. Luật mới nằm ở `design/game/companion-pet.md` và thay cho phần "tất cả cùng đi chơi" dưới đây.
 
 Lịch sử thay đổi:
 
