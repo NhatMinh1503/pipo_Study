@@ -104,9 +104,14 @@ test.describe("garden scene", () => {
     ).toBeDisabled();
 
     await page.reload();
+    // Let the garden finish drawing first: on CI's software WebGL, building the scene holds
+    // the main thread for seconds, and the move below rebuilds it once more
+    await expect(page.locator("[data-scene-ready='true']")).toHaveCount(1);
     await expect(page.getByLabel("Vị trí của Đèn lồng")).toHaveValue("1");
     await page.getByLabel("Vị trí của Đèn lồng").selectOption("storage");
-    await expect(page.getByLabel("Vị trí của Đèn lồng")).toHaveValue("storage");
+    await expect(page.getByLabel("Vị trí của Đèn lồng")).toHaveValue("storage", {
+      timeout: 20_000,
+    });
   });
 
   // garden-scene spec §3.4: 26 plots per garden; more trees open garden 2
@@ -125,7 +130,9 @@ test.describe("garden scene", () => {
     await nav.getByRole("link", { name: "Khu vườn trước" }).click();
     await expect(nav).toContainText("Khu vườn 1/2");
     await expect(page.getByRole("button", { name: "Thông Nhật · Trưởng thành" })).toHaveCount(26);
-    await expect(page.locator("[data-scene-ready='true']")).toHaveCount(1);
+    // A full garden is 26 shadow-casting trees: CI's software WebGL needs well over the
+    // default 10 s to draw it (a real GPU takes a fraction of a second)
+    await expect(page.locator("[data-scene-ready='true']")).toHaveCount(1, { timeout: 30_000 });
   });
 
   // companion-pet spec §12.3 test case #8: one companion, chosen in the garden, kept everywhere

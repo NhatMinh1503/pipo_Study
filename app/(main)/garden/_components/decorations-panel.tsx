@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -25,7 +24,6 @@ interface DecorationsPanelProps {
 export function DecorationsPanel({ scene, onHighlight }: DecorationsPanelProps) {
   const t = useTranslations("garden.decor");
   const items = useTranslations("shop.items");
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   if (scene.placeable.length === 0) return null;
 
@@ -39,9 +37,10 @@ export function DecorationsPanel({ scene, onHighlight }: DecorationsPanelProps) 
           ? await removeDecoration(itemId)
           : await placeDecoration({ itemId, garden: scene.gardenIndex, slot: Number(value) });
       onHighlight(null);
+      // The actions revalidate /garden, so their response already carries the new garden;
+      // a router.refresh() on top would fetch it twice and rebuild the 3D scene twice
       if (!result.ok)
         toast.error(t(result.error === "garden.decor.slotTaken" ? "slotTaken" : "failed"));
-      router.refresh();
     });
 
   return (
