@@ -480,60 +480,6 @@
       },
       "kind": "sprite"
     },
-    "pet-ember": {
-      "width": 51,
-      "height": 44,
-      "anchor": {
-        "x": 24.1,
-        "y": 38.8
-      },
-      "kind": "sprite"
-    },
-    "pet-ember-b": {
-      "width": 51,
-      "height": 44,
-      "anchor": {
-        "x": 24.1,
-        "y": 38.8
-      },
-      "kind": "sprite"
-    },
-    "pet-ember-skill": {
-      "width": 51,
-      "height": 44,
-      "anchor": {
-        "x": 24.1,
-        "y": 38.8
-      },
-      "kind": "sprite"
-    },
-    "pet-moss": {
-      "width": 64,
-      "height": 54,
-      "anchor": {
-        "x": 34.1,
-        "y": 45.2
-      },
-      "kind": "sprite"
-    },
-    "pet-moss-b": {
-      "width": 64,
-      "height": 54,
-      "anchor": {
-        "x": 34.1,
-        "y": 45.2
-      },
-      "kind": "sprite"
-    },
-    "pet-moss-skill": {
-      "width": 64,
-      "height": 54,
-      "anchor": {
-        "x": 34.1,
-        "y": 45.2
-      },
-      "kind": "sprite"
-    },
     "pet-cloud": {
       "width": 65,
       "height": 51,

@@ -55,8 +55,17 @@ test.describe("practice modes", () => {
 
     await createLesson(page, "駅に猫と犬と本があります。");
     const source = page.getByRole("region", { name: "Văn bản gốc" });
-    for (const word of ["駅", "猫", "犬", "本"]) {
+    // Each word with a JMdict meaning, to know when its entry has loaded
+    const words = [
+      ["駅", "station"],
+      ["猫", "cat"],
+      ["犬", "dog"],
+      ["本", "book"],
+    ] as const;
+    for (const [word, meaning] of words) {
       await source.getByRole("button", { name: word, exact: true }).click();
+      // The popup re-renders when the entry arrives; clicking its button mid-swap can miss it
+      await expect(page.getByRole("dialog")).toContainText(meaning);
       await page.getByRole("dialog").getByRole("button", { name: "Thêm vào Sổ tay" }).click();
       await expect(
         page.getByRole("dialog").getByRole("button", { name: "Đã có trong Sổ tay" }),

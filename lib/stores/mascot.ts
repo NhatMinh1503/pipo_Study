@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import type { ShibaEvent } from "@/lib/mascot/shiba-machine";
+import type { MascotEvent } from "@/lib/mascot/mascot-machine";
 
 interface MascotState {
   /** The learner can hide the corner mascot in Settings; on by default. */
@@ -13,9 +13,9 @@ interface MascotState {
    * The latest app event for the mascot. `id` grows on every call so the same event twice in
    * a row (two correct sentences) is still seen as new.
    */
-  pending: { event: ShibaEvent; id: number } | null;
+  pending: { event: MascotEvent; id: number } | null;
   /** Any page calls this; the mascot (corner or garden) decides how to react. */
-  react: (event: ShibaEvent) => void;
+  react: (event: MascotEvent) => void;
 }
 
 export const useMascotStore = create<MascotState>()(
@@ -36,6 +36,6 @@ export const useMascotStore = create<MascotState>()(
 );
 
 /** Tells the mascot about something from outside React (event handlers, callbacks). */
-export function mascotReact(event: ShibaEvent): void {
+export function mascotReact(event: MascotEvent): void {
   useMascotStore.getState().react(event);
 }

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { MascotBubble } from "./mascot-bubble";
 import { MASCOT_OFF } from "./mascot-flag";
 import { useCompanionName } from "./use-companion-name";
-import { prefersReducedMotion, useShibaMascot } from "./use-shiba-mascot";
+import { prefersReducedMotion, useCompanionMascot } from "./use-companion-mascot";
 
 /**
  * Pages without the corner companion: the garden has its own walking on the island, and the
@@ -51,7 +51,7 @@ export function MascotDock({ companion }: MascotDockProps) {
 
   const hiddenHere = HIDDEN_ON.some((pattern) => pattern.test(pathname));
   const active = !MASCOT_OFF && hydrated && enabled && !hiddenHere;
-  const { line, status, react } = useShibaMascot(host, active, companion);
+  const { line, status, react } = useCompanionMascot(host, active, companion);
 
   if (!active || status === "failed") return null;
 
