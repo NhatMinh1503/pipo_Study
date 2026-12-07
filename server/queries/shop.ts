@@ -20,6 +20,9 @@ export async function getShopState(): Promise<ShopState> {
     supabase.from("profiles").select("accent").maybeSingle(),
   ]);
 
+  // A failed catalog query used to show an empty shop with no hint (2026-12-07: production
+  // missed a migration); failing loudly shows the error page and logs it instead
+  if (items.error) throw items.error;
   const owned = new Set((purchases.data ?? []).map((row) => row.item_id));
   return {
     items: (items.data ?? []).flatMap((row) =>
