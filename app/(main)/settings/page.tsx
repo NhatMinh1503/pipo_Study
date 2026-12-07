@@ -4,10 +4,12 @@ import { Suspense } from "react";
 
 import { PageContainer } from "@/components/common/page-container";
 import { PageHeader } from "@/components/common/page-header";
+import { CompanionPicker } from "@/components/mascot/companion-picker";
 import { MascotSetting } from "@/components/mascot/mascot-setting";
 import { InstallApp } from "@/components/pwa/install-app";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireOnboardedProfile } from "@/server/profile";
+import { getCompanionChoice } from "@/server/queries/companion";
 
 import { DeleteAccount } from "./_components/delete-account";
 import { SettingsForm } from "./_components/settings-form";
@@ -15,7 +17,11 @@ import { SettingsForm } from "./_components/settings-form";
 export const metadata: Metadata = { title: "Settings" };
 
 async function SettingsContent() {
-  const [profile, t] = await Promise.all([requireOnboardedProfile(), getTranslations("settings")]);
+  const [profile, t, companion] = await Promise.all([
+    requireOnboardedProfile(),
+    getTranslations("settings"),
+    getCompanionChoice(),
+  ]);
   const timeZones = Intl.supportedValuesOf("timeZone");
 
   return (
@@ -30,7 +36,10 @@ async function SettingsContent() {
         }}
         timeZones={timeZones}
       />
-      <MascotSetting />
+      <section className="sheet-tight space-y-4 p-4">
+        <CompanionPicker options={companion.options} current={companion.current} />
+        <MascotSetting />
+      </section>
       <InstallApp />
       <DeleteAccount />
     </>

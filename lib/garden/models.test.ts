@@ -3,15 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  allModelIds,
-  decorModelId,
-  gardenPets,
-  modelUrl,
-  petModelId,
-  plantSize,
-  treeModelId,
-} from "./models";
+import { allModelIds, decorModelId, modelUrl, petModelId, plantSize, treeModelId } from "./models";
 
 describe("garden 3D models", () => {
   it("grows a shared sprout into a bigger model each session", () => {
@@ -53,10 +45,8 @@ describe("garden 3D models", () => {
     expect(plantSize("mushroom-1").height).toBeLessThan(plantSize("mushroom-2").height);
   });
 
-  it("has a model for the ember, sakura, moss and cloud pets", () => {
-    expect(petModelId("pet-slime-ember")).toBe("pet-ember-lava");
+  it("has a model for the sakura and cloud pets", () => {
     expect(petModelId("pet-slime-sakura")).toBe("pet-sakura-mochi");
-    expect(petModelId("pet-slime-moss")).toBe("pet-moss-jelly");
     expect(petModelId("deco-slime")).toBeNull();
     expect(petModelId("pet-slime-cloud")).toBe("pet-cloud");
     expect(petModelId("pet-slime-water")).toBeNull();
@@ -66,12 +56,6 @@ describe("garden 3D models", () => {
     expect(decorModelId("deco-torii")).toBe("deco-torii");
     expect(decorModelId("deco-bench")).toBe("deco-bench");
     expect(decorModelId("deco-pond")).toBeNull();
-  });
-
-  it("shows only the pets that have a 3D model", () => {
-    expect(
-      gardenPets(["deco-slime", "pet-slime-ember", "pet-slime-water", "pet-slime-moss"]),
-    ).toEqual(["pet-slime-ember", "pet-slime-moss"]);
   });
 
   it("ships every model file in public/garden3d", () => {

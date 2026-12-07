@@ -6,7 +6,7 @@
 export type PetMotion = "hop" | "float";
 
 /** What a pet does when tapped (or now and then on its own while resting). */
-export type PetSkill = "sprout" | "fountain" | "bloom" | "petals" | "fire" | "rain";
+export type PetSkill = "sprout" | "fountain" | "petals" | "rain";
 
 export interface PetTraits {
   /**
@@ -45,16 +45,6 @@ export const PETS = {
     beatsPerSecond: 2,
     height: 5,
   },
-  // The moss slime is the lazy one: slow, low hops
-  "pet-slime-moss": {
-    art: "pet-moss",
-    motion: "hop",
-    skill: "bloom",
-    skillSeconds: 2.2,
-    speed: 10,
-    beatsPerSecond: 1.2,
-    height: 4,
-  },
   "pet-slime-sakura": {
     art: "pet-sakura",
     motion: "hop",
@@ -63,16 +53,6 @@ export const PETS = {
     speed: 14,
     beatsPerSecond: 1.7,
     height: 9,
-  },
-  // The ember sprite never sits still: quick, bouncy
-  "pet-slime-ember": {
-    art: "pet-ember",
-    motion: "hop",
-    skill: "fire",
-    skillSeconds: 1.4,
-    speed: 22,
-    beatsPerSecond: 2.5,
-    height: 6,
   },
   "pet-slime-cloud": {
     art: "pet-cloud",
@@ -97,10 +77,4 @@ export function petFrames(id: PetId): [string, string, string] {
 
 export function isPetId(value: string): value is PetId {
   return value in PETS;
-}
-
-/** The pets a learner owns, in catalog order, from their purchased item ids. */
-export function ownedPets(ownedItemIds: Iterable<string>): PetId[] {
-  const owned = new Set(ownedItemIds);
-  return PET_IDS.filter((id) => owned.has(id));
 }

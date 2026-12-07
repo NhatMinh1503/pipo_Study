@@ -28,8 +28,9 @@ export function initialShibaWalk(start: number, pathLength: number): ShibaWalkSt
 }
 
 /**
- * Advances the walk. `paused` holds the Shiba in place (while it reacts to a tap, or under
- * reduced motion) without using up its rest.
+ * Advances the walk. `paused` holds the walker in place (while it reacts to a tap, or under
+ * reduced motion) without using up its rest. Each companion walks at its own `speed` so its
+ * paws keep pace with the ground.
  */
 export function stepShibaWalk(
   state: ShibaWalkState,
@@ -37,12 +38,13 @@ export function stepShibaWalk(
   pathLength: number,
   random: () => number,
   paused = false,
+  speed = SHIBA_WALK_SPEED,
 ): ShibaWalkState {
   if (paused || pathLength <= 0) return state;
   if (state.rest > 0) return { ...state, rest: Math.max(0, state.rest - dt) };
 
   let direction = state.direction;
-  let distance = state.distance + SHIBA_WALK_SPEED * dt * direction;
+  let distance = state.distance + speed * dt * direction;
   if (distance >= pathLength) {
     distance = Math.max(0, pathLength - (distance - pathLength));
     direction = -1;

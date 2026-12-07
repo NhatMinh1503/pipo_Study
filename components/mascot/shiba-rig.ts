@@ -14,45 +14,51 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 
+import type { RiggedCompanion } from "@/lib/mascot/companions";
 import { DEFAULT_DURATIONS, type ShibaClip, type ShibaDurations } from "@/lib/mascot/shiba-machine";
 
 /**
- * The fat Shiba, rigged in Meshy with its quadruped skeleton. Meshy names the four clips in
- * pinyin (dog_dog_over, dog_yaoweiba, dog_chigouliang, dog_run); they were renamed to idle /
- * wag / eat / run when the file was optimised with gltf-transform (2048 px WebP textures kept
- * so the fur stays sharp, meshopt geometry: 13.3 MB → 2.2 MB). The corner mascot and the
- * garden load the same file, so the browser downloads it once.
+ * A rigged companion (the Shiba, the fox), made in Meshy with its quadruped skeleton. Meshy
+ * names clips in pinyin (dog_yaoweiba, fox_mon_xiaohuli_01_sit…); they were renamed when each
+ * file was optimised with gltf-transform (2048 px WebP textures kept so the fur stays sharp,
+ * meshopt geometry). The corner mascot and the garden load the same file, so the browser
+ * downloads it once.
  */
-export const SHIBA_URL = "/mascot/shiba.glb";
 
-const CLIPS: readonly ShibaClip[] = ["idle", "wag", "eat", "run"];
+/** The mascot machine's four moves, plus walking along the garden path. */
+export type RigMove = ShibaClip | "walk";
+
+const MOVES: readonly ShibaClip[] = ["idle", "wag", "eat", "run"];
 /** Seconds to blend from one clip into the next so changes never snap. */
 const FADE_SECONDS = 0.3;
 
-let shared: Promise<GLTF> | null = null;
+const shared = new Map<string, Promise<GLTF>>();
 
-/** Loads the GLB once per page; every rig is a skinned copy of it. */
-function loadShiba(): Promise<GLTF> {
-  if (!shared) {
+/** Loads each GLB once per page; every rig is a skinned copy of it. */
+function loadModel(url: string): Promise<GLTF> {
+  let loading = shared.get(url);
+  if (!loading) {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    shared = loader.loadAsync(SHIBA_URL).catch((error: unknown) => {
+    loading = loader.loadAsync(url).catch((error: unknown) => {
       // Let a later mount try again instead of caching the failure
-      shared = null;
+      shared.delete(url);
       throw error;
     });
+    shared.set(url, loading);
   }
-  return shared;
+  return loading;
 }
 
-export interface ShibaRig {
+export interface CompanionRig {
   /** Stands on the origin, `height` units tall, facing +Z. */
   root: Group;
-  /** Turn this to face the Shiba somewhere (radians around Y). */
+  /** Turn this to face the companion somewhere (radians around Y). */
   turn: Group;
+  /** Length of one loop of each move's clip, seconds. */
   durations: ShibaDurations;
-  /** Blends into a clip; calling it with the clip already playing does nothing. */
-  play: (clip: ShibaClip, timeScale?: number) => void;
+  /** Blends into a move; calling it with the move already playing does nothing. */
+  play: (move: RigMove, timeScale?: number) => void;
   update: (dt: number) => void;
   dispose: () => void;
 }
@@ -61,9 +67,10 @@ const prepared = new WeakSet<Object3D>();
 
 /**
  * Meshy packs the UV islands edge to edge, so the smaller mipmap levels bleed the gaps into
- * thin light cracks across the face once the dog is drawn small. Sampling the full texture
- * (no mipmaps) keeps the seams invisible. Meshy also marks the material fully metallic,
- * which only looks right with a reflection map; the clay-like fur reads better as matte.
+ * thin light cracks once the animal is drawn small (the Shiba's face, the fox's neck).
+ * Sampling the full texture (no mipmaps) keeps the seams invisible. Meshy also marks the
+ * material fully metallic, which only looks right with a reflection map; the clay-like fur
+ * reads better as matte.
  */
 function prepareMaterials(scene: Object3D): void {
   if (prepared.has(scene)) return;
@@ -84,13 +91,17 @@ function prepareMaterials(scene: Object3D): void {
   });
 }
 
-function findClip(clips: readonly AnimationClip[], name: ShibaClip): AnimationClip | undefined {
+function findClip(clips: readonly AnimationClip[], name: string): AnimationClip | undefined {
   return clips.find((clip) => clip.name === name);
 }
 
-/** A new animated copy of the Shiba, scaled to `height` units. */
-export async function createShibaRig(height: number, shadows = false): Promise<ShibaRig> {
-  const gltf = await loadShiba();
+/** A new animated copy of a companion, scaled to `height` units. */
+export async function createCompanionRig(
+  companion: RiggedCompanion,
+  height: number,
+  shadows = false,
+): Promise<CompanionRig> {
+  const gltf = await loadModel(companion.url);
   const model: Object3D = cloneSkinned(gltf.scene);
   model.traverse((node) => {
     if (node instanceof Mesh) {
@@ -103,18 +114,20 @@ export async function createShibaRig(height: number, shadows = false): Promise<S
   prepareMaterials(gltf.scene);
 
   const mixer = new AnimationMixer(model);
-  const actions = new Map<ShibaClip, AnimationAction>();
+  const actions = new Map<RigMove, AnimationAction>();
   const durations: ShibaDurations = { ...DEFAULT_DURATIONS };
-  for (const name of CLIPS) {
+  const add = (move: RigMove, name: string) => {
     const clip = findClip(gltf.animations, name);
-    if (!clip) continue;
+    if (!clip) return;
     const action = mixer.clipAction(clip);
     action.setLoop(LoopRepeat, Infinity);
-    actions.set(name, action);
-    durations[name] = clip.duration;
-  }
+    actions.set(move, action);
+    if (move !== "walk") durations[move] = clip.duration;
+  };
+  for (const move of MOVES) add(move, companion.clips[move]);
+  add("walk", companion.walk.clip);
 
-  // Measure the dog standing in its idle pose, not the rig's bind pose: the clips move the
+  // Measure the animal standing in its idle pose, not the rig's bind pose: the clips move the
   // root down and back a fair way, so a bind-pose box would frame it off-centre
   actions.get("idle")?.play();
   mixer.update(0);
@@ -136,16 +149,19 @@ export async function createShibaRig(height: number, shadows = false): Promise<S
   root.add(turn);
 
   let current: AnimationAction | null = actions.get("idle") ?? null;
-  let currentName: ShibaClip | null = current ? "idle" : null;
-  const play = (clip: ShibaClip, timeScale = 1) => {
-    const next = actions.get(clip) ?? actions.get("idle");
+  let currentMove: RigMove | null = current ? "idle" : null;
+  const play = (move: RigMove, timeScale = 1) => {
+    const next = actions.get(move) ?? actions.get("idle");
     if (!next) return;
     next.timeScale = timeScale;
-    if (clip === currentName) return;
-    next.reset().play();
-    if (current && current !== next) current.crossFadeTo(next, FADE_SECONDS, false);
+    if (move === currentMove) return;
+    // Two moves may share a clip (the Shiba trots with its run clip): keep it running
+    if (next !== current) {
+      next.reset().play();
+      if (current) current.crossFadeTo(next, FADE_SECONDS, false);
+    }
     current = next;
-    currentName = clip;
+    currentMove = move;
   };
   return {
     root,

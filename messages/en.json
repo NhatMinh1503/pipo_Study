@@ -518,9 +518,7 @@
       "skill": {
         "sprout": "Sprout",
         "fountain": "Fountain",
-        "bloom": "Bloom",
         "petals": "Petal swirl",
-        "fire": "Fire breath",
         "rain": "Rain shower"
       }
     }
@@ -673,6 +671,7 @@
     "owned": "Owned",
     "bought": "Purchased!",
     "applied": "Theme updated.",
+    "choosePet": "Choose in the garden",
     "sections": {
       "theme": "Accent colours",
       "decoration": "Garden decorations",
@@ -750,21 +749,17 @@
         "name": "Water sprite",
         "description": "A wave-shaped sprite with a koi tail. Tap it: it spouts a fountain."
       },
-      "pet-slime-moss": {
-        "name": "Moss slime",
-        "description": "A mossy green slime with a tiny white flower. Tap it: flowers bloom around it."
-      },
       "pet-slime-sakura": {
         "name": "Sakura mochi bunny",
         "description": "A sakura-mochi bun with petal ears. Tap it: it spins in a swirl of petals."
       },
-      "pet-slime-ember": {
-        "name": "Ember sprite",
-        "description": "A glowing charcoal sprite with flame hair. Tap it: it breathes a puff of fire."
-      },
       "pet-slime-cloud": {
         "name": "Cloud slime",
         "description": "A fluffy cloud that floats along the path. Tap it: it rains on the garden."
+      },
+      "pet-fox": {
+        "name": "Little fox",
+        "description": "An orange fox with a fluffy tail. Sits up when you translate well, stretches for a treat and strolls your garden with you."
       }
     },
     "freeze": {
@@ -1070,17 +1065,27 @@
     "other": "Open your browser menu and choose \"Install app\" or \"Add to Home screen\"."
   },
   "mascot": {
-    "open": "Shiba — tap to visit the garden",
+    "open": "{name} — tap to visit the garden",
     "say": {
-      "greet": "Woof! Come play in the garden?",
-      "correct": "Spot on! Woof woof!",
+      "greet": "Hi there! Come play in the garden?",
+      "correct": "Spot on! Brilliant!",
       "acceptable": "Got it! Try a more natural wording.",
       "incorrect": "No worries, check the hint and try again.",
       "reward": "A reward! Let's celebrate!",
       "flashcard": "Nom nom, one more word!",
       "celebrate": "Lesson done! You're amazing!"
     },
-    "settingLabel": "Show the Shiba",
-    "settingHint": "The corner mascot that reacts while you study."
+    "settingLabel": "Show your pet in the corner",
+    "settingHint": "The corner mascot that reacts while you study.",
+    "shiba": "Shiba",
+    "picker": {
+      "title": "Companion pet",
+      "hint": "Pick one friend to keep you company: it strolls in your garden and sits in the corner of every page.",
+      "current": "With you now",
+      "soon": "Coming soon",
+      "shop": "Find more in the shop",
+      "chosen": "{name} will keep you company.",
+      "error": "Couldn't switch pets. Please try again."
+    }
   }
 }

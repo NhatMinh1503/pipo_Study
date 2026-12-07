@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { gardenAsset } from "./assets";
-import { PET_IDS, isPetId, ownedPets, petFrames } from "./pets";
+import { PET_IDS, isPetId, petFrames } from "./pets";
 
 describe("garden pets", () => {
-  it("has six pets, the first one keeping its old shop id", () => {
+  // The moss slime and the ember spirit were retired (companion-pet spec §3.2)
+  it("has four slime pets, the first one keeping its old shop id", () => {
     expect(PET_IDS).toEqual([
       "deco-slime",
       "pet-slime-water",
-      "pet-slime-moss",
       "pet-slime-sakura",
-      "pet-slime-ember",
       "pet-slime-cloud",
     ]);
   });
@@ -23,12 +22,9 @@ describe("garden pets", () => {
     }
   });
 
-  it("lists owned pets in catalog order and ignores other items", () => {
-    expect(ownedPets(["pet-slime-cloud", "deco-pond", "deco-slime"])).toEqual([
-      "deco-slime",
-      "pet-slime-cloud",
-    ]);
-    expect(ownedPets([])).toEqual([]);
+  it("tells pets from other shop items", () => {
+    expect(isPetId("pet-slime-cloud")).toBe(true);
     expect(isPetId("deco-pond")).toBe(false);
+    expect(isPetId("pet-fox")).toBe(false);
   });
 });

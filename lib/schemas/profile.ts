@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { COMPANION_IDS } from "@/lib/mascot/companions";
 import { isValidTimeZone } from "@/lib/timezone";
 
 import {
@@ -25,3 +26,6 @@ export const onboardingSchema = z
   });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+
+/** The companion pet chosen in the garden or in Settings (companion-pet spec §3.1). */
+export const companionSchema = z.enum(COMPANION_IDS);

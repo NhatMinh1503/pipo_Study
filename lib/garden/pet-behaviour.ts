@@ -206,18 +206,6 @@ export class WaterSprite extends HoppingPet {
   }
 }
 
-/** Moss slime: swells up slowly as flowers bloom on its back and around it. */
-export class MossSlime extends HoppingPet {
-  protected override skillPose(progress: number, world: PetWorld): PetPose {
-    const swell = world.moving ? Math.sin(progress * Math.PI) * 0.07 : 0;
-    return this.basePose({
-      frame: "skill",
-      scaleX: this.direction * (1 + swell),
-      scaleY: 1 + swell,
-    });
-  }
-}
-
 /** Sakura mochi bunny: spins on the spot inside a swirl of petals. */
 export class SakuraBunny extends HoppingPet {
   protected override skillPose(progress: number, world: PetWorld): PetPose {
@@ -229,22 +217,6 @@ export class SakuraBunny extends HoppingPet {
       offsetY: -hover,
       scaleX: this.direction * (Math.abs(turn) < 0.15 ? 0.15 * Math.sign(turn || 1) : turn),
       shadowScale: 1 - hover / 20,
-    });
-  }
-}
-
-/** Ember sprite: rocks back to take a breath, then lunges forward breathing fire. */
-export class EmberSprite extends HoppingPet {
-  protected override skillPose(progress: number, world: PetWorld): PetPose {
-    if (!world.moving) return this.basePose({ frame: "skill" });
-    const windUp = progress < 0.25;
-    const lean = windUp ? -(progress / 0.25) * 0.18 : 0.12 * (1 - (progress - 0.25) / 0.75);
-    // A little shake while the flames come out
-    const shake = windUp ? 0 : Math.sin(this.clock * 60) * 0.6;
-    return this.basePose({
-      frame: windUp ? "alt" : "skill",
-      rotation: lean * this.direction,
-      offsetY: shake,
     });
   }
 }
@@ -275,9 +247,7 @@ const SPECIES: Record<
 > = {
   "deco-slime": PeachSpirit,
   "pet-slime-water": WaterSprite,
-  "pet-slime-moss": MossSlime,
   "pet-slime-sakura": SakuraBunny,
-  "pet-slime-ember": EmberSprite,
   "pet-slime-cloud": CloudSlime,
 };
 

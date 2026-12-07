@@ -10,7 +10,7 @@
 
 - Mỗi người học có **đúng một thú cưng đồng hành**. Chỉ con này đi dạo trong vườn, và cũng chỉ con này đứng ở góc mọi trang (thay cho Shiba cố định). **[Chốt]**
 - **Shiba miễn phí, mặc định**: ai cũng có, đổi sang con đã mua lúc nào cũng được. **[Chốt]**
-- Thêm 2 thú cưng có xương và động tác thật: **Cáo** và **Thỏ**. **[Chốt]**
+- Thêm thú cưng có xương và động tác thật: **Cáo**. **[Chốt]** Thỏ đã bỏ (Minh, 2026-12-07: model chưa đẹp).
 - Gỡ **Slime rêu** và **Tinh linh than hồng (slime dung nham)**, hoàn tiền cho người đã mua. **[Chốt]**
 - **Tinh linh đào** và **Tinh linh nước** chưa có 3D: ẩn khỏi Shop và khỏi bộ chọn; người đã mua vẫn giữ, mở lại khi có 3D. **[Chốt]**
 - Thêm **bụi hoa** và **bụi nấm**: trồng như cây (1 phiên Pomodoro = 1 bụi), hạt mua trong Shop. **[Chốt]**
@@ -38,7 +38,7 @@
 | ------------------ | ------------------- | ------------------ | ------------------------ | ------------------------------ |
 | _(không có)_       | Shiba               | Miễn phí, mặc định | 4 chân, có xương         | **[Chốt]**                     |
 | `pet-fox`          | Cáo                 | **220**            | 4 chân, có xương         | mới **[Chốt]**                 |
-| `pet-bunny`        | Thỏ                 | **180**            | 4 chân, có xương         | mới **[Chốt]**                 |
+| `pet-bunny`        | Thỏ                 | —                  | —                        | **bỏ** (07/12), chưa từng bán  |
 | `pet-slime-sakura` | Thỏ mochi anh đào   | 140                | nhảy, kỹ năng cánh hoa   | giữ                            |
 | `pet-slime-cloud`  | Slime mây           | 200                | bay lơ lửng, kỹ năng mưa | giữ                            |
 | `pet-slime-moss`   | Slime rêu           | —                  | —                        | **gỡ, hoàn 100**               |
@@ -50,18 +50,18 @@
 
 Giữ các sự kiện của Shiba (`greet`, `correct`, `acceptable`, `incorrect`, `reward`, `flashcard`, `celebrate`). Mỗi con map sang động tác của nó **[Chốt]**:
 
-| Sự kiện                          | Shiba                                                | Cáo      | Thỏ                   | Slime (mochi, mây)        |
-| -------------------------------- | ---------------------------------------------------- | -------- | --------------------- | ------------------------- |
-| Đứng yên                         | Nghỉ                                                 | Nghỉ     | Nằm tròn              | nhún nhẹ / lơ lửng        |
-| `greet`, `correct`, `acceptable` | Vẫy đuôi                                             | Ngồi co  | Đứng 2 chân, dựng tai | nhảy 1 cái                |
-| `reward`, `flashcard`            | Ăn                                                   | Kéo giãn | Nhảy tại chỗ          | dùng kỹ năng (chỉ ở vườn) |
-| `celebrate`                      | Chạy                                                 | Chạy     | Nhảy xa               | nhảy cao + xoay vòng      |
-| `incorrect`                      | đứng yên, chỉ nói câu động viên (như Shiba hiện tại) |          |                       |                           |
-| Đi dạo trong vườn                | Chạy                                                 | Đi bộ    | Nhảy tới              | nhảy / bay theo lối đi    |
+| Sự kiện                          | Shiba                                                | Cáo      | Slime (mochi, mây)                               |
+| -------------------------------- | ---------------------------------------------------- | -------- | ------------------------------------------------ |
+| Đứng yên                         | Nghỉ                                                 | Nghỉ     | nhún nhẹ / lơ lửng                               |
+| `greet`, `correct`, `acceptable` | Vẫy đuôi                                             | Ngồi co  | nhảy 1 cái                                       |
+| `reward`, `flashcard`            | Ăn                                                   | Kéo giãn | xoay tròn ở góc; dùng kỹ năng khi bấm trong vườn |
+| `celebrate`                      | Chạy                                                 | Chạy     | nhảy cao + xoay vòng                             |
+| `incorrect`                      | đứng yên, chỉ nói câu động viên (như Shiba hiện tại) |          |                                                  |
+| Đi dạo trong vườn                | Chạy                                                 | Đi bộ    | nhảy / bay theo lối đi                           |
 
 - Đứng yên 15–30 giây thì làm một động tác vui ngẫu nhiên (như Shiba).
 - Bấm vào thú cưng: con có xương chào (động tác `greet`), slime dùng kỹ năng như trước.
-- Bỏ các clip không dùng khi tối ưu file: Cáo "Ngửi" (vết tối ở gáy khi cúi), Thỏ "Nghỉ" và "Ngửi" (cúi đầu sát đất).
+- Bỏ clip không dùng khi tối ưu file: Cáo "Ngửi" (vết tối ở gáy khi cúi). Clip của Cáo sau khi đổi tên: `idle`, `sit` (ngồi co), `stretch` (kéo giãn), `run`, `walk`.
 
 ### 3.4 Bụi hoa & bụi nấm **[Chốt]**
 
@@ -80,7 +80,7 @@ Không có công thức mới. Thứ tự giai đoạn dùng lại `stageFor(ses
 
 | Nguồn / chỗ tiêu                      | Tiền tệ | Mức         | Ghi chú                                   |
 | ------------------------------------- | ------- | ----------- | ----------------------------------------- |
-| Shop: Cáo / Thỏ                       | Coins   | 220 / 180   | sink mới, mua một lần                     |
+| Shop: Cáo                             | Coins   | 220         | sink mới, mua một lần                     |
 | Shop: hạt hoa / hạt nấm               | Coins   | 120 / 120   | sink mới, mua một lần                     |
 | Hoàn tiền slime rêu / than hồng       | Coins   | +100 / +160 | một lần cho mỗi người đã mua (idempotent) |
 | Thú cưng đồng hành, phản ứng, kỹ năng | —       | 0           | không thêm faucet                         |
@@ -118,7 +118,7 @@ Không thêm streak, mục tiêu hay sự kiện. Thú cưng chỉ khuếch đ�
 
 | Núm                            | Giá trị    | Loại    | Nằm ở                        |
 | ------------------------------ | ---------- | ------- | ---------------------------- |
-| Giá Cáo / Thỏ                  | 220 / 180  | economy | `shop_items` (migration)     |
+| Giá Cáo                        | 220        | economy | `shop_items` (migration)     |
 | Giá hạt hoa / nấm              | 120 / 120  | economy | `shop_items` (migration)     |
 | Chiều cao mỗi con (góc, vườn)  | theo con   | feel    | `lib/mascot/companions.ts`   |
 | Khoảng nghỉ trước động tác vui | 15–30 giây | feel    | như Shiba (`FIDGET_SECONDS`) |
@@ -142,7 +142,7 @@ Không thêm streak, mục tiêu hay sự kiện. Thú cưng chỉ khuếch đ�
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tree_species`           | thêm `flower`, `mushroom` (file migration riêng, vì giá trị enum mới chỉ dùng được sau khi commit)                                              |
 | `shop_items.available`   | `boolean not null default true`; false = không bán, không chọn được. `buy_item` từ chối món `available = false`                                 |
-| Món mới                  | `pet-fox` 220, `pet-bunny` 180, `seed-flower` 120, `seed-mushroom` 120; thêm với `available = false`, T2 mở 2 hạt, T3 mở Cáo và Thỏ             |
+| Món mới                  | `pet-fox` 220, `pet-bunny` 180, `seed-flower` 120, `seed-mushroom` 120; thêm với `available = false`, T2 mở 2 hạt, T3 mở Cáo (Thỏ bị xoá)       |
 | Ẩn                       | `deco-slime`, `pet-slime-water` → `available = false`                                                                                           |
 | Hoàn tiền + gỡ           | mỗi người mua `pet-slime-moss` / `pet-slime-ember`: `wallet_apply(+giá, 'shop_refund', 'refund:<item>')`, rồi xoá món (cascade xoá `purchases`) |
 | `profiles.companion_pet` | `text references shop_items on delete set null`; trigger kiểm tra kind `pet`, đã sở hữu, `available`; cấp quyền UPDATE cột này (giống `accent`) |
@@ -152,7 +152,7 @@ Không thêm streak, mục tiêu hay sự kiện. Thú cưng chỉ khuếch đ�
 - `lib/mascot/companions.ts` (thuần, có test): mỗi con một cấu hình (file model, chiều cao, kiểu: có xương / slime, map sự kiện → động tác).
 - Máy trạng thái Shiba thành máy trạng thái chung cho con có xương. Slime ở góc dùng chuyển động thủ tục (nhún, nhảy, xoay).
 - Vườn: chỉ vẽ bạn đồng hành. Con có xương đi bằng walker chung (từ `shiba-walker.ts`); slime dùng `PetBehaviour` sẵn có.
-- Model: `public/mascot/{fox,bunny}.glb` (WebP 2048, meshopt, đổi tên clip); `public/garden3d/{flower-2..4, mushroom-1..4}.glb`.
+- Model: `public/mascot/fox.glb` (WebP 2048, meshopt, đổi tên clip); `public/garden3d/{flower-2..4, mushroom-1..4}.glb`.
 
 ### 12.3 Test case
 
@@ -172,6 +172,6 @@ Không thêm streak, mục tiêu hay sự kiện. Thú cưng chỉ khuếch đ�
 
 1. **T1 · Dữ liệu:** migration (§12.1) + pgTAP + types + catalog Shop + tên i18n. Shop ẩn món `available = false`. ✅ 2026-12-03 (PR #31)
 2. **T2 · Bụi hoa & nấm:** model 3D vườn, 6 ảnh Pomodoro, ảnh hạt trong Shop, bộ chọn loài. ✅ 2026-12-07
-3. **T3 · Bạn đồng hành:** `companions.ts`, máy trạng thái chung, vườn chỉ vẽ 1 con, góc vẽ đúng con đã chọn, bộ chọn ở vườn + Cài đặt, model Cáo và Thỏ, E2E.
+3. **T3 · Bạn đồng hành:** `companions.ts`, máy trạng thái chung, vườn chỉ vẽ 1 con, góc vẽ đúng con đã chọn, bộ chọn ở vườn + Cài đặt, model Cáo, E2E. ✅ 2026-12-07
 
 Thứ tự: T1 làm ngay (không cần file 3D). T2 và T3 làm khi đã có file GLB.

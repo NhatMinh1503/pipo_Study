@@ -47,6 +47,12 @@ describe("Shiba garden walk", () => {
     expect(state.distance).not.toBe(restingAt);
   });
 
+  it("walks at the speed of the companion it is given", () => {
+    const start = initialShibaWalk(0.5, 200);
+    expect(stepShibaWalk(start, 1, 200, never).distance).toBe(100 + SHIBA_WALK_SPEED);
+    expect(stepShibaWalk(start, 1, 200, never, false, 12).distance).toBe(112);
+  });
+
   it("stays put while paused or on an empty path", () => {
     const start = initialShibaWalk(0.5, 200);
     expect(stepShibaWalk(start, 1, 200, never, true)).toBe(start);

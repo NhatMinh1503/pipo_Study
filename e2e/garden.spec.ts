@@ -127,4 +127,33 @@ test.describe("garden scene", () => {
     await expect(page.getByRole("button", { name: "Thông Nhật · Trưởng thành" })).toHaveCount(26);
     await expect(page.locator("[data-scene-ready='true']")).toHaveCount(1);
   });
+
+  // companion-pet spec §12.3 test case #8: one companion, chosen in the garden, kept everywhere
+  test("chooses the fox as companion in the garden and keeps it in Settings", async ({
+    page,
+  }, testInfo) => {
+    const email = await createOnboardedUser(page, testInfo);
+    await grantItem(email, "pet-fox");
+    await page.goto("/garden");
+
+    const picker = page.getByRole("radiogroup", { name: "Thú cưng đồng hành" });
+    await expect(picker.getByRole("radio", { name: /Bé Shiba/ })).toBeChecked();
+    await picker.getByText("Cáo nhỏ").click();
+    await expect(page.getByText("Cáo nhỏ sẽ đi cùng bạn.")).toBeAttached();
+    await expect(picker.getByRole("radio", { name: /Cáo nhỏ/ })).toBeChecked();
+
+    await page.reload();
+    await expect(
+      page.getByRole("radiogroup", { name: "Thú cưng đồng hành" }).getByRole("radio", {
+        name: /Cáo nhỏ/,
+      }),
+    ).toBeChecked();
+
+    await page.goto("/settings");
+    await expect(
+      page.getByRole("radiogroup", { name: "Thú cưng đồng hành" }).getByRole("radio", {
+        name: /Cáo nhỏ/,
+      }),
+    ).toBeChecked();
+  });
 });
