@@ -69,7 +69,7 @@
 
 ## 2026-12-08 — Vercel functions storage (fix/vercel-function-size)
 
-- Vercel Hobby báo Functions Storage 7.7 / 10 GB. Nguyên nhân: `outputFileTracingIncludes` dùng key `"/**"` → từ điển kuromoji (18 MB) bị chép vào **mọi** function, nhân với mỗi bản deploy (preview + production).
+- Vercel Hobby báo Functions Storage 7.7 / 10 GB. Nguyên nhân: `outputFileTracingIncludes` dùng key `"/**"` → từ điển kuromoji (18 MB) bị chép vào 3/4 function bundle của mỗi bản deploy (preview + production).
 - Sửa: chỉ 3 route tách từ tiếng Nhật mang từ điển: `/lessons/*/translate`, `/lessons/*/cloze`, `/api/dictionary/warm`.
-- Đo bằng `next build` local (font Google giả qua `NEXT_FONT_GOOGLE_MOCKED_RESPONSES`): tổng file trace của 43 route 1.00 GB → 0.29 GB; route có từ điển 43 → 3.
-- Bản deploy cũ vẫn tính vào dung lượng cho tới khi bị xoá / hết hạn theo retention của Vercel.
+- Đo bằng `vercel build` trên máy (webpack, font Google giả qua `NEXT_FONT_GOOGLE_MOCKED_RESPONSES`): Vercel gom ~230 route vào 4 function bundle. Trước: 3 bundle chứa từ điển, tổng 70.7 MB / deploy. Sau: 2 bundle (trang + API), 52.9 MB / deploy (−25%). Không bỏ được hẳn vì nhóm trang có translate/cloze, nhóm API có dictionary/warm.
+- Đòn bẩy lớn hơn là số bản deploy được giữ lại (preview mỗi lần push + production). Bản deploy cũ vẫn tính vào dung lượng cho tới khi bị xoá / hết hạn theo retention của Vercel.
