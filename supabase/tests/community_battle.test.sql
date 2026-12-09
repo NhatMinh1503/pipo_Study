@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(26);
 
 insert into auth.users (id, email, aud, role) values
   ('18181818-1818-1818-1818-181818181818', 'p1@test.local', 'authenticated', 'authenticated'),
@@ -13,7 +13,7 @@ update public.profiles set display_name = 'Player One' where user_id = '18181818
 update public.battles set status = 'cancelled' where status = 'waiting';
 
 create temporary table ids (name text, id uuid) on commit drop;
-grant all on ids to authenticated;
+grant all on ids to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- Feed
@@ -41,13 +41,28 @@ select throws_ok(
 -- ---------------------------------------------------------------------------
 -- Battles
 -- ---------------------------------------------------------------------------
+-- Rooms are opened by the server only: join_battle_as runs with the secret key and the
+-- passage comes from lib/battle/passages.ts. Below, service_role stands in for the server.
 set local request.jwt.claims = '{"sub":"18181818-1818-1818-1818-181818181818","role":"authenticated"}';
-insert into ids select 'b', public.join_battle('ja', 'N5', array['一。','二。']);
+select throws_ok(
+  $$ select public.join_battle_as('18181818-1818-1818-1818-181818181818', 'ja', 'N5', array['any text']) $$,
+  '42501', null, 'learners cannot open a battle room with a passage of their own'
+);
+select is(
+  (select count(*)::int from pg_proc where proname = 'join_battle' and pronamespace = 'public'::regnamespace),
+  0, 'the learner-callable join_battle is gone'
+);
+
+set local role service_role;
+insert into ids select 'b', public.join_battle_as('18181818-1818-1818-1818-181818181818', 'ja', 'N5', array['一。','二。']);
+set local role authenticated;
 select is((select status::text from public.battles where id = (select id from ids)), 'waiting', 'first player waits');
-select is(public.join_battle('ja', 'N5', array['x']), (select id from ids), 'joining again reuses the waiting battle');
+set local role service_role;
+select is(public.join_battle_as('18181818-1818-1818-1818-181818181818', 'ja', 'N5', array['x']), (select id from ids), 'joining again reuses the waiting battle');
+select is(public.join_battle_as('19191919-1919-1919-1919-191919191919', 'ja', 'N4', array['y']), (select id from ids), 'second player joins the same battle');
+set local role authenticated;
 
 set local request.jwt.claims = '{"sub":"19191919-1919-1919-1919-191919191919","role":"authenticated"}';
-select is(public.join_battle('ja', 'N4', array['y']), (select id from ids), 'second player joins the same battle');
 select is((select status::text from public.battles where id = (select id from ids)), 'active', 'battle becomes active');
 
 set local request.jwt.claims = '{"sub":"20202020-2020-2020-2020-202020202020","role":"authenticated"}';
@@ -66,10 +81,11 @@ select is(
 -- last_seen_at into the past as the table owner.
 -- p1 = 1818…, p2 = 1919…, p3 = 2020…, p4 = 2121…
 -- ---------------------------------------------------------------------------
-set local request.jwt.claims = '{"sub":"18181818-1818-1818-1818-181818181818","role":"authenticated"}';
-insert into ids select 'c', public.join_battle('ja', 'N5', array['一。','二。']);
+set local role service_role;
+insert into ids select 'c', public.join_battle_as('18181818-1818-1818-1818-181818181818', 'ja', 'N5', array['一。','二。']);
+select public.join_battle_as('20202020-2020-2020-2020-202020202020', 'ja', 'N5', array['x']);
+set local role authenticated;
 set local request.jwt.claims = '{"sub":"20202020-2020-2020-2020-202020202020","role":"authenticated"}';
-select public.join_battle('ja', 'N5', array['x']);
 
 -- p3 is slow (no answers for 5 minutes) but keeps the room open
 reset role;
@@ -115,10 +131,9 @@ select throws_ok(
 );
 
 -- Battle d: p2 vs p3, p3 already finished all answers
-set local request.jwt.claims = '{"sub":"19191919-1919-1919-1919-191919191919","role":"authenticated"}';
-insert into ids select 'd', public.join_battle('ja', 'N5', array['一。']);
-set local request.jwt.claims = '{"sub":"20202020-2020-2020-2020-202020202020","role":"authenticated"}';
-select public.join_battle('ja', 'N5', array['x']);
+set local role service_role;
+insert into ids select 'd', public.join_battle_as('19191919-1919-1919-1919-191919191919', 'ja', 'N5', array['一。']);
+select public.join_battle_as('20202020-2020-2020-2020-202020202020', 'ja', 'N5', array['x']);
 reset role;
 update public.battle_players set finished_at = now(), last_seen_at = now() - interval '10 minutes'
 where battle_id = (select id from ids where name = 'd') and user_id = '20202020-2020-2020-2020-202020202020';
@@ -148,14 +163,13 @@ select results_eq(
 );
 
 -- Matchmaking skips a waiting room whose creator has left
-set local request.jwt.claims = '{"sub":"19191919-1919-1919-1919-191919191919","role":"authenticated"}';
-insert into ids select 'e', public.join_battle('ja', 'N5', array['一。']);
+set local role service_role;
+insert into ids select 'e', public.join_battle_as('19191919-1919-1919-1919-191919191919', 'ja', 'N5', array['一。']);
 reset role;
 update public.battle_players set last_seen_at = now() - interval '60 seconds'
 where battle_id = (select id from ids where name = 'e');
-set local role authenticated;
-set local request.jwt.claims = '{"sub":"21212121-2121-2121-2121-212121212121","role":"authenticated"}';
-select isnt(public.join_battle('ja', 'N5', array['x']), (select id from ids where name = 'e'),
+set local role service_role;
+select isnt(public.join_battle_as('21212121-2121-2121-2121-212121212121', 'ja', 'N5', array['x']), (select id from ids where name = 'e'),
   'a new player is not matched into the waiting room of a player who left');
 reset role;
 select is((select status::text from public.battles where id = (select id from ids where name = 'e')), 'cancelled',

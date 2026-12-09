@@ -16,7 +16,7 @@ export interface BattleSummary {
 
 /**
  * Closes rooms nobody keeps open any more (stale waiting rooms, battles both players left).
- * Runs on demand instead of a scheduled job: here, in the battle room and in join_battle.
+ * Runs on demand instead of a scheduled job: here, in the battle room and in join_battle_as.
  */
 export async function closeAbandonedBattles(): Promise<void> {
   const supabase = await createClient();

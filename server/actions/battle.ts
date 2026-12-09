@@ -7,8 +7,13 @@ import type { ActionResult } from "@/lib/action-result";
 import { pickPassage } from "@/lib/battle/passages";
 import { createClient } from "@/lib/supabase/server";
 import { requireOnboardedProfile } from "@/server/profile";
+import { createAdminClient } from "@/server/supabase-admin";
 
-/** Finds an opponent learning the same language (or opens a waiting room) and enters it. */
+/**
+ * Finds an opponent learning the same language (or opens a waiting room) and enters it.
+ * The passage is always picked here: join_battle_as only runs with the secret key, so a
+ * learner cannot open a room with a text of their own (migration 20261209010000).
+ */
 export async function findBattle(): Promise<ActionResult> {
   const profile = await requireOnboardedProfile();
   const { learning_language: language, level } = profile;
@@ -21,7 +26,8 @@ export async function findBattle(): Promise<ActionResult> {
     .order("created_at", { ascending: false })
     .limit(10);
   const played = (recent ?? []).map((battle) => battle.sentences[0] ?? "");
-  const { data: battleId, error } = await supabase.rpc("join_battle", {
+  const { data: battleId, error } = await createAdminClient().rpc("join_battle_as", {
+    p_user_id: profile.user_id,
     p_language: language,
     p_level: level,
     p_sentences: pickPassage(language, level, played),
