@@ -1,29 +1,43 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { assetUrl, GARDEN_ASSETS, gardenAsset } from "./assets";
+import { PET_IDS, petFrames } from "./pets";
 
 const ids = Object.keys(GARDEN_ASSETS);
 
-// design/game/asset-prompts.md §7 and art-bible.md §6
+// The 3D garden draws only a few flat pictures; the 2D-garden art was removed on 2026-12-09
 describe("garden asset manifest", () => {
-  it("lists the garden art: trees, Pipo, pets, the painted ground and its decorations", () => {
-    // 60 until the moss slime and ember spirit (3 frames each) were retired
-    expect(ids).toHaveLength(54);
+  it("lists the pictures the 3D garden and the shop thumbnail script still use", () => {
+    expect(ids).toHaveLength(22);
     expect(ids).toEqual(
-      expect.arrayContaining(["bg-garden", "stone-a", "stone-b", "stone-c", "stone-d", "stone-e"]),
-    );
-    for (const species of ["pine", "bamboo", "maple", "sakura"]) {
-      for (const stage of ["sprout", "sapling", "mature"]) {
-        expect(ids).toContain(`tree-${species}-${stage}`);
-      }
-    }
-    expect(ids).toContain("tree-sakura-mature-bloom");
-    expect(ids).toEqual(
-      expect.arrayContaining(["pipo-body", "pipo-eyes-open", "pipo-eyes-closed", "pipo-shadow"]),
+      expect.arrayContaining([
+        "koi-a",
+        "koi-b",
+        "petal",
+        "deco-pond",
+        "deco-bridge",
+        "tree-maple-mature",
+        "tree-sakura-mature-bloom",
+      ]),
     );
   });
 
-  it("puts every anchor and attach point inside its image", () => {
+  it("keeps all three frames of every pet (pets without a 3D model are drawn from them)", () => {
+    for (const pet of PET_IDS) {
+      for (const frame of petFrames(pet)) expect(ids, frame).toContain(frame);
+    }
+  });
+
+  it("ships a file for every listed picture", () => {
+    for (const id of ids) {
+      expect(existsSync(join(process.cwd(), "public", `garden/${id}@2x.png`)), id).toBe(true);
+    }
+  });
+
+  it("puts every anchor inside its image", () => {
     for (const id of ids) {
       const asset = gardenAsset(id);
       expect(asset.anchor.x, id).toBeGreaterThanOrEqual(0);
@@ -33,30 +47,11 @@ describe("garden asset manifest", () => {
     }
   });
 
-  it("attaches Pipo's parts inside its body", () => {
-    const body = gardenAsset("pipo-body");
-    for (const id of ids.filter((name) => name.startsWith("pipo-") && name !== "pipo-body")) {
-      const attach = gardenAsset(id).attach;
-      expect(attach, id).toBeDefined();
-      expect(attach?.x ?? -1, id).toBeLessThanOrEqual(body.width);
-      expect(attach?.y ?? -1, id).toBeLessThanOrEqual(body.height + 2);
-    }
-  });
-
-  it("uses the art bible sizes for tiles and tree stages", () => {
-    expect(gardenAsset("tile-path")).toMatchObject({ width: 128, height: 48, kind: "tile" });
-    expect(gardenAsset("plot-soil")).toMatchObject({ width: 76, height: 42 });
-    expect(gardenAsset("tree-pine-sprout")).toMatchObject({ width: 28, height: 28 });
-    expect(gardenAsset("tree-pine-sapling")).toMatchObject({ width: 48, height: 58 });
-    expect(gardenAsset("tree-pine-mature")).toMatchObject({ width: 80, height: 96 });
-    expect(gardenAsset("bg-garden")).toMatchObject({ width: 640, height: 432 });
-  });
-
   it("serves @2x files from /garden/", () => {
-    expect(assetUrl("pipo-body")).toBe("/garden/pipo-body@2x.png");
+    expect(assetUrl("koi-a")).toBe("/garden/koi-a@2x.png");
   });
 
   it("rejects an unknown asset id", () => {
-    expect(() => gardenAsset("tree-oak-mature")).toThrow();
+    expect(() => gardenAsset("pipo-body")).toThrow();
   });
 });

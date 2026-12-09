@@ -28,11 +28,6 @@ export function isBlooming(tree: TreeGrowth, studiedToday: boolean): boolean {
   return tree.species === "sakura" && stageFor(tree.sessions) === "mature" && studiedToday;
 }
 
-export function treeAssetId(tree: TreeGrowth, studiedToday: boolean): string {
-  const base = `tree-${tree.species}-${stageFor(tree.sessions)}`;
-  return isBlooming(tree, studiedToday) ? `${base}-bloom` : base;
-}
-
 /** Mirrors SQL can_plant_species: free species, or the learner owns seed-<species>. */
 export function canPlant(species: TreeSpecies, ownedItemIds: readonly string[]): boolean {
   return (
