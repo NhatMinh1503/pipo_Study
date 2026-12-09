@@ -31,6 +31,18 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Reads package-lock.json only. Fails on high or critical advisories in packages the app
+      # ships; moderate ones and dev tools are left to the weekly Dependabot PRs
+      - run: npm audit --omit=dev --audit-level=high
+
   database:
     name: Migrations · pgTAP
     runs-on: ubuntu-latest

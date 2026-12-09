@@ -1,0 +1,25 @@
+# Weekly update PRs, so security fixes in dependencies do not wait for someone to notice.
+# Security alerts and security-fix PRs are switched on in the repository settings
+# (Settings → Code security); this file only schedules the regular version updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    groups:
+      # Patch and minor bumps arrive as one PR a week; a major version gets its own PR
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
