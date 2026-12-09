@@ -15,6 +15,15 @@ updates:
       # Patch and minor bumps arrive as one PR a week; a major version gets its own PR
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Toolchain majors (TypeScript 7, ESLint 10…) are planned upgrades, not weekly PRs.
+      # @types/node follows the Node version in .nvmrc (22), not the newest Node.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
