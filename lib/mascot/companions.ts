@@ -19,8 +19,15 @@ export type CompanionItemId = Exclude<CompanionId, "shiba">;
  */
 export interface RiggedCompanion {
   kind: "rigged";
-  /** Model under public/mascot, clips renamed when it was optimised. */
+  /** Model under public/mascot (2048 px textures), clips renamed when it was optimised. */
   url: string;
+  /**
+   * Same model with 1024 px textures, for phones and slow networks (lib/mascot/load-plan.ts).
+   * After replacing a full model, rebuild it (a test compares clips and skeleton):
+   *   npx @gltf-transform/cli@4 resize public/mascot/<id>.glb /tmp/<id>.glb --width 1024 --height 1024
+   *   npx @gltf-transform/cli@4 meshopt /tmp/<id>.glb public/mascot/<id>-1024.glb
+   */
+  compactUrl: string;
   clips: Record<MascotMove, string>;
   /** How it moves along the garden path: clip, clip speed and ground speed (px/s). */
   walk: { clip: string; timeScale: number; speed: number };
@@ -43,6 +50,7 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
   shiba: {
     kind: "rigged",
     url: assetPath("/mascot/shiba.glb"),
+    compactUrl: assetPath("/mascot/shiba-1024.glb"),
     clips: { idle: "idle", cheer: "wag", treat: "eat", run: "run" },
     // The run clip slowed down reads as a happy trot at walking speed
     walk: { clip: "run", timeScale: 0.55, speed: 10 },
@@ -53,6 +61,7 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
   "pet-fox": {
     kind: "rigged",
     url: assetPath("/mascot/fox.glb"),
+    compactUrl: assetPath("/mascot/fox-1024.glb"),
     clips: { idle: "idle", cheer: "sit", treat: "stretch", run: "run" },
     walk: { clip: "walk", timeScale: 1, speed: 13 },
     // Slimmer than the Shiba, so a little taller in the garden to look the same size. In

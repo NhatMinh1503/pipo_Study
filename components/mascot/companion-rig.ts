@@ -14,12 +14,14 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 import type { RiggedCompanion } from "@/lib/mascot/companions";
+import { companionModelUrl, mascotLoadPlan } from "@/lib/mascot/load-plan";
 import {
   DEFAULT_DURATIONS,
   type MascotMove,
   type MoveDurations,
 } from "@/lib/mascot/mascot-machine";
 
+import { readDeviceHints } from "./device-hints";
 import { sampleWithoutMipmaps } from "./texture-seams";
 
 /**
@@ -98,7 +100,8 @@ export async function createCompanionRig(
   height: number,
   shadows = false,
 ): Promise<CompanionRig> {
-  const gltf = await loadModel(companion.url);
+  // Phones and slow networks get the 1024 px textures; the garden never skips its companion
+  const gltf = await loadModel(companionModelUrl(companion, mascotLoadPlan(readDeviceHints())));
   const model: Object3D = cloneSkinned(gltf.scene);
   model.traverse((node) => {
     if (node instanceof Mesh) {
