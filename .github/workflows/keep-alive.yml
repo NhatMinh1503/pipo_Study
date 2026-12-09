@@ -1,0 +1,34 @@
+# The Supabase Free plan pauses a project after about a week with little database activity.
+# Every three days this opens the production landing page as a signed-out visitor: the page
+# reads the app_health row on each request (app/_components/health-status.tsx), so a quiet
+# week never takes production offline. It also fails loudly when the site or the database
+# is down. No secrets needed; a later custom domain only changes SITE_URL below.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    # Every third day of the month at 12:41 JST
+    - cron: "41 3 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Open the landing page
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: https://pipo-study.vercel.app
+    steps:
+      # The rendered line carries data-health="ok" (HTML) or "data-health":"ok" (streamed RSC
+      # payload); the words themselves are useless here, every translation ships in the page
+      - name: Load the page and check the database line
+        run: |
+          page="$(curl --fail --silent --show-error --retry 3 --retry-delay 10 --max-time 60 "$SITE_URL/")"
+          if grep -Eq 'data-health(="|\\?":\\?")ok' <<< "$page"; then
+            echo "Landing page loaded and read the database."
+          else
+            echo "::error::The landing page did not report a database connection."
+            exit 1
+          fi

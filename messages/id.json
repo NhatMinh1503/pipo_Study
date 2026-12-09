@@ -33,7 +33,7 @@
       "submit": "Daftar",
       "hasAccount": "Sudah punya akun?",
       "toSignIn": "Masuk",
-      "passwordHint": "Minimal 8 karakter."
+      "passwordHint": "Minimal 8 karakter, berisi huruf dan angka."
     },
     "checkEmail": {
       "title": "Periksa email kamu",
@@ -49,7 +49,7 @@
     },
     "reset": {
       "title": "Atur kata sandi baru",
-      "description": "Kata sandi baru minimal 8 karakter.",
+      "description": "Kata sandi baru minimal 8 karakter, berisi huruf dan angka.",
       "submit": "Simpan kata sandi",
       "success": "Kata sandi diperbarui."
     },
@@ -57,7 +57,7 @@
     "errors": {
       "invalidCredentials": "Email atau kata sandi salah.",
       "emailNotConfirmed": "Email belum dikonfirmasi. Buka tautan di kotak masuk kamu.",
-      "weakPassword": "Kata sandi terlalu lemah. Pilih yang lebih panjang.",
+      "weakPassword": "Kata sandi terlalu lemah. Gunakan minimal 8 karakter dengan huruf dan angka.",
       "samePassword": "Kata sandi baru harus berbeda dari yang lama.",
       "rateLimited": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
       "linkInvalid": "Tautan tidak valid atau sudah kedaluwarsa. Silakan coba lagi.",
@@ -69,6 +69,7 @@
     "email": "Alamat email tidak valid.",
     "passwordMin": "Kata sandi minimal 8 karakter.",
     "passwordMax": "Kata sandi maksimal 72 karakter.",
+    "passwordLettersDigits": "Kata sandi harus berisi minimal satu huruf (a–z) dan satu angka.",
     "passwordMismatch": "Kata sandi tidak cocok.",
     "level_mismatch": "Tingkat tidak cocok dengan bahasanya."
   },

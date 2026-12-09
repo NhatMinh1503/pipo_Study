@@ -1,0 +1,79 @@
+# Weekly off-site backup of the production database (the Supabase Free plan keeps none).
+#
+# The repository is public and anyone signed in to GitHub can download workflow artifacts,
+# so the dump is encrypted (gpg, AES-256) before upload and never printed to the log.
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL    Session pooler connection string with the database password
+#   BACKUP_PASSPHRASE  Long random passphrase, also kept somewhere safe outside GitHub
+# Without them the job only leaves a warning. Restore steps: docs/security.md §5.
+name: Database backup
+
+on:
+  schedule:
+    # Mondays 03:17 JST
+    - cron: "17 18 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump · encrypt · upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::SUPABASE_DB_URL or BACKUP_PASSPHRASE is not set: no backup was taken (docs/security.md §5)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: supabase/setup-cli@v1
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          version: 3.2.0
+
+      # Roles, schema and data as three files, the layout Supabase's restore guide expects.
+      # The imported dictionaries are left out of the data: `npm run dict:import` and
+      # `npm run dict:import:en` rebuild them, and they would make up most of the dump.
+      - name: Dump roles, schema and data
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          mkdir dump
+          supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f dump/roles.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f dump/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f dump/data.sql \
+            -x public.dictionary_entries -x public.english_entries -x public.english_forms
+          ls -l dump
+
+      - name: Encrypt
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          name="pipo-db-$(date -u +%Y-%m-%d)"
+          tar -czf "$name.tar.gz" -C dump .
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg" "$name.tar.gz" <<< "$BACKUP_PASSPHRASE"
+          rm -rf dump "$name.tar.gz"
+          echo "BACKUP_NAME=$name" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          name: ${{ env.BACKUP_NAME }}
+          path: ${{ env.BACKUP_NAME }}.tar.gz.gpg
+          if-no-files-found: error
+          # Already compressed and encrypted
+          compression-level: 0
+          retention-days: 90
