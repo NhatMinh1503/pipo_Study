@@ -8,7 +8,10 @@ export async function HealthStatus() {
 
   if (!health.connected) {
     return (
-      <p className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-[0.06em] text-destructive uppercase">
+      <p
+        data-health="error"
+        className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-[0.06em] text-destructive uppercase"
+      >
         <CircleAlert className="size-3.5 shrink-0" aria-hidden />
         {t("healthError")}: {health.error}
       </p>
@@ -16,7 +19,11 @@ export async function HealthStatus() {
   }
 
   return (
-    <p className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground uppercase">
+    // data-health lets the keep-alive workflow tell the two states apart in the raw HTML
+    <p
+      data-health="ok"
+      className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground uppercase"
+    >
       <CircleCheck className="size-3.5 shrink-0 text-success" aria-hidden />
       {t("healthOk")}
     </p>

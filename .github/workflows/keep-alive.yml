@@ -1,9 +1,8 @@
 # The Supabase Free plan pauses a project after about a week with little database activity.
-# Every three days this reads the public connectivity row (app_health, readable by anyone
-# with the publishable key) so a quiet week never takes production offline.
-# Needs two repository variables (Settings → Secrets and variables → Actions → Variables):
-#   SUPABASE_URL                https://<project-ref>.supabase.co
-#   SUPABASE_PUBLISHABLE_KEY    the publishable key (public by design, it ships in the app)
+# Every three days this opens the production landing page as a signed-out visitor: the page
+# reads the app_health row on each request (app/_components/health-status.tsx), so a quiet
+# week never takes production offline. It also fails loudly when the site or the database
+# is down. No secrets needed; a later custom domain only changes SITE_URL below.
 name: Keep Supabase awake
 
 on:
@@ -16,20 +15,20 @@ permissions: {}
 
 jobs:
   ping:
-    name: Read app_health
+    name: Open the landing page
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      SITE_URL: https://pipo-study.vercel.app
     steps:
-      - name: Query the database through the REST API
+      # The rendered line carries data-health="ok" (HTML) or "data-health":"ok" (streamed RSC
+      # payload); the words themselves are useless here, every translation ships in the page
+      - name: Load the page and check the database line
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
-            echo "::warning::SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is not set (docs/security.md §5)"
-            exit 0
+          page="$(curl --fail --silent --show-error --retry 3 --retry-delay 10 --max-time 60 "$SITE_URL/")"
+          if grep -Eq 'data-health(="|\\?":\\?")ok' <<< "$page"; then
+            echo "Landing page loaded and read the database."
+          else
+            echo "::error::The landing page did not report a database connection."
+            exit 1
           fi
-          curl --fail --silent --show-error --retry 3 --retry-delay 10 --max-time 30 \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-            "$SUPABASE_URL/rest/v1/app_health?select=status&limit=1"
-          echo

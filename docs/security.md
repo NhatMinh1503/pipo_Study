@@ -76,10 +76,10 @@ the opponent, prompt injection into the AI grader, trivial passages to farm rewa
 The Supabase Free plan has **no automatic backups** and pauses a project after about a week
 with little database activity. Two scheduled workflows cover both:
 
-| Workflow                               | When                       | Needs                                                |
-| -------------------------------------- | -------------------------- | ---------------------------------------------------- |
-| `db-backup.yml` (Database backup)      | Mondays 03:17 JST          | secrets `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`       |
-| `keep-alive.yml` (Keep Supabase awake) | every third day, 12:41 JST | variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` |
+| Workflow                               | When                       | Needs                                                        |
+| -------------------------------------- | -------------------------- | ------------------------------------------------------------ |
+| `db-backup.yml` (Database backup)      | Mondays 03:17 JST          | secrets `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`               |
+| `keep-alive.yml` (Keep Supabase awake) | every third day, 12:41 JST | nothing: it opens the landing page, which reads `app_health` |
 
 **Set up the backup (once):**
 
@@ -92,6 +92,10 @@ with little database activity. Two scheduled workflows cover both:
    secret**: `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE`.
 4. Actions → _Database backup_ → **Run workflow** once and check that an artifact
    `pipo-db-YYYY-MM-DD` appears.
+
+The keep-alive job also fails (a red run under Actions) when the landing page no longer
+shows `data-health="ok"`, i.e. when the site or the database is down. Change its `SITE_URL`
+together with a custom domain.
 
 The repository is public: anyone signed in to GitHub can download workflow artifacts. That
 is why the dump is encrypted before upload. Artifacts are kept 90 days (about 13 backups).
