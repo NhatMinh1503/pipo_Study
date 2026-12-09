@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 import { gardenCamera, sceneSpot } from "../app/(main)/garden/_lib/three/camera";
 import { plotPoint, SCENE_HEIGHT, SCENE_WIDTH } from "../lib/garden/layout";

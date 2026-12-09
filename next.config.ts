@@ -66,8 +66,8 @@ const nextConfig: NextConfig = {
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:55421",
       dev: isDev,
       preview: process.env.VERCEL_ENV === "preview",
-      // Report-Only until the full policy has been checked on production (docs/security.md)
-      enforceFullPolicy: false,
+      // Every E2E flow runs with a CSP guard (e2e/fixtures.ts), so the full policy is enforced
+      enforceFullPolicy: true,
     });
     // In development a replaced model must show up on the next reload, so no long caching
     const immutable = isDev

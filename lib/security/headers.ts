@@ -4,10 +4,11 @@
  * Imported by next.config.ts with a relative path, so this file must not use the "@/" alias
  * or import anything outside the standard library.
  *
- * The Content Security Policy is rolled out in two steps. The directives nothing in the app
- * can trip over (who may frame the app, <base>, plugins, where forms post) are always
- * enforced. The full policy runs Report-Only until it has been checked on production: a
- * source it forgot is then logged in the browser console instead of breaking a page.
+ * The Content Security Policy has two modes. The directives nothing in the app can trip
+ * over (who may frame the app, <base>, plugins, where forms post) are always enforced. The
+ * full policy is enforced too (`enforceFullPolicy`), proven by the CSP guard every E2E spec
+ * runs with (e2e/fixtures.ts); switching it off sends the full policy as Report-Only, so a
+ * forgotten source is logged in the console instead of breaking a page.
  */
 
 export interface SecurityHeaderOptions {
