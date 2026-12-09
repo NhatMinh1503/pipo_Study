@@ -70,3 +70,72 @@ the opponent, prompt injection into the AI grader, trivial passages to farm rewa
   critical advisories in packages the app ships.
 - Repository → Settings → Code security: keep _Dependabot alerts_ and _Dependabot security
   updates_ on.
+
+## 5. Backups and keeping the project awake
+
+The Supabase Free plan has **no automatic backups** and pauses a project after about a week
+with little database activity. Two scheduled workflows cover both:
+
+| Workflow                               | When                       | Needs                                                |
+| -------------------------------------- | -------------------------- | ---------------------------------------------------- |
+| `db-backup.yml` (Database backup)      | Mondays 03:17 JST          | secrets `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`       |
+| `keep-alive.yml` (Keep Supabase awake) | every third day, 12:41 JST | variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` |
+
+**Set up the backup (once):**
+
+1. Supabase Dashboard → **Connect** → _Session pooler_ → copy the URI and put the database
+   password in it (macOS Keychain: "pipo-study supabase db (…)"). GitHub runners have no
+   IPv6, so the direct connection string does not work there.
+2. Make a long random passphrase and store it in a password manager. Without it a backup
+   cannot be opened, and GitHub never shows a secret again.
+3. GitHub → repository → Settings → Secrets and variables → Actions → **New repository
+   secret**: `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE`.
+4. Actions → _Database backup_ → **Run workflow** once and check that an artifact
+   `pipo-db-YYYY-MM-DD` appears.
+
+The repository is public: anyone signed in to GitHub can download workflow artifacts. That
+is why the dump is encrypted before upload. Artifacts are kept 90 days (about 13 backups).
+The imported dictionaries (`dictionary_entries`, `english_entries`, `english_forms`) are left
+out; `word_explanations` (AI cache) is kept.
+
+**Restore** into a new or reset project:
+
+```bash
+gpg -d pipo-db-YYYY-MM-DD.tar.gz.gpg | tar -xz      # asks for BACKUP_PASSPHRASE
+psql --single-transaction --variable ON_ERROR_STOP=1 \
+  --file roles.sql --file schema.sql \
+  --command 'SET session_replication_role = replica' \
+  --file data.sql --dbname "$NEW_DB_URL"
+# then refill the dictionaries (see docs/deploy.md §1)
+```
+
+GitHub turns off scheduled workflows in a public repository after 60 days without a commit.
+If the project goes quiet that long, re-enable both under Actions.
+
+## 6. Auth settings (production)
+
+Dashboard → Authentication → Sign In / Providers → Email, kept equal to `supabase/config.toml`:
+
+| Setting                         | Value              | Why                                                                          |
+| ------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| Minimum password length         | 8                  | the app's form asks for 8; the API used to accept 6                          |
+| Password requirements           | Letters and digits | checked first by `lib/schemas/auth.ts` (ASCII letters, like Supabase)        |
+| Secure password change          | on                 | a password change needs a sign-in from the last 24 h (the reset link is one) |
+| Secure email change             | on                 | both addresses confirm                                                       |
+| Prevent use of leaked passwords | off                | Pro plan only                                                                |
+
+## 7. Supabase advisors (checked 2026-12-09)
+
+- **Security Advisor**
+  - _Security definer view `profile_cards`_ (error): intended. Profiles are readable only
+    by their owner; the view shows signed-in learners just `user_id`, `display_name` and
+    `avatar_path` of others (feed, leaderboard, battle). `anon` cannot read it.
+  - _Signed-in users can execute SECURITY DEFINER function_ (warnings): intended. These are
+    the app's RPCs; each checks `auth.uid()` inside, staff-only ones check `is_moderator()`.
+    Functions learners must not call (`join_battle_as`, `create_lesson_for_user`,
+    `wallet_apply`, the `award_*` functions) are granted to `service_role` only.
+  - _Leaked password protection disabled_: Pro plan only.
+  - _RLS enabled, no policy_ (info): server-only tables (`ai_calls`, `grading_cache`,
+    `moderators`, `news_rewrites`, `rate_limit_minutes`, `welcome_gifts`); clients get nothing.
+- **Performance Advisor**: no errors or warnings. The 21 unindexed foreign keys were indexed
+  (migration `20261209020000`); `supabase/tests/foreign_key_indexes.test.sql` keeps it so.

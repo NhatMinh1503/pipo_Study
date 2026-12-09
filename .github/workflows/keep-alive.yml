@@ -1,0 +1,35 @@
+# The Supabase Free plan pauses a project after about a week with little database activity.
+# Every three days this reads the public connectivity row (app_health, readable by anyone
+# with the publishable key) so a quiet week never takes production offline.
+# Needs two repository variables (Settings → Secrets and variables → Actions → Variables):
+#   SUPABASE_URL                https://<project-ref>.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY    the publishable key (public by design, it ships in the app)
+name: Keep Supabase awake
+
+on:
+  schedule:
+    # Every third day of the month at 12:41 JST
+    - cron: "41 3 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Read app_health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Query the database through the REST API
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::warning::SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is not set (docs/security.md §5)"
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 --max-time 30 \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$SUPABASE_URL/rest/v1/app_health?select=status&limit=1"
+          echo
