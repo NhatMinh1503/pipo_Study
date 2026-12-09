@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { assetPath } from "@/lib/assets/asset-url";
+
 import manifest from "./assets.json";
 
 const pointSchema = z.object({ x: z.number().min(0), y: z.number().min(0) });
@@ -32,7 +34,7 @@ export function gardenAsset(id: string): GardenAssetInfo {
   return asset;
 }
 
-/** Public URL of an asset; PixiJS reads the @2x suffix as resolution 2. */
+/** Public URL of an asset (with its content hash); PixiJS reads the @2x suffix as resolution 2. */
 export function assetUrl(id: string): string {
-  return `/garden/${id}@2x.png`;
+  return assetPath(`/garden/${id}@2x.png`);
 }

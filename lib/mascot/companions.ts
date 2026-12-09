@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/assets/asset-url";
 import type { PetId } from "@/lib/garden/pets";
 
 import type { MascotMove } from "./mascot-machine";
@@ -41,7 +42,7 @@ export type Companion = RiggedCompanion | SlimeCompanion;
 export const COMPANIONS: Record<CompanionId, Companion> = {
   shiba: {
     kind: "rigged",
-    url: "/mascot/shiba.glb",
+    url: assetPath("/mascot/shiba.glb"),
     clips: { idle: "idle", cheer: "wag", treat: "eat", run: "run" },
     // The run clip slowed down reads as a happy trot at walking speed
     walk: { clip: "run", timeScale: 0.55, speed: 10 },
@@ -51,7 +52,7 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
   // Sits up when happy, stretches for a treat; walks instead of trotting
   "pet-fox": {
     kind: "rigged",
-    url: "/mascot/fox.glb",
+    url: assetPath("/mascot/fox.glb"),
     clips: { idle: "idle", cheer: "sit", treat: "stretch", run: "run" },
     walk: { clip: "walk", timeScale: 1, speed: 13 },
     // Slimmer than the Shiba, so a little taller in the garden to look the same size. In

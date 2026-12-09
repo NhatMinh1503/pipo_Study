@@ -2,6 +2,7 @@
 
 Production = one Supabase project (Tokyo) + one Vercel project (functions in `hnd1`, Tokyo).
 Vercel deploys `main` automatically; every PR gets a preview URL.
+Security headers, the CSP rollout and asset caching: see `docs/security.md`.
 
 ## 1. Supabase
 
