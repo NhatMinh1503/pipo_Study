@@ -8,11 +8,15 @@ const email = z
   .toLowerCase()
   .pipe(z.email({ error: "validation.email" }));
 
-// Supabase/bcrypt ignore bytes beyond 72, so cap it explicitly
+// Supabase/bcrypt ignore bytes beyond 72, so cap it explicitly. Production Auth also requires
+// letters and digits ("letters_digits", supabase/config.toml): Supabase counts only ASCII
+// a–z / A–Z as letters, so a kana-only password with digits is refused there too
 const newPassword = z
   .string()
   .min(8, { error: "validation.passwordMin" })
-  .max(72, { error: "validation.passwordMax" });
+  .max(72, { error: "validation.passwordMax" })
+  .regex(/[A-Za-z]/, { error: "validation.passwordLettersDigits" })
+  .regex(/[0-9]/, { error: "validation.passwordLettersDigits" });
 
 export const signInSchema = z.object({
   email,

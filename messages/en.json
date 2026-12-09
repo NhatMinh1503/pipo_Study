@@ -33,7 +33,7 @@
       "submit": "Sign up",
       "hasAccount": "Already have an account?",
       "toSignIn": "Sign in",
-      "passwordHint": "At least 8 characters."
+      "passwordHint": "At least 8 characters, with letters and numbers."
     },
     "checkEmail": {
       "title": "Check your email",
@@ -49,7 +49,7 @@
     },
     "reset": {
       "title": "Set a new password",
-      "description": "Your new password must be at least 8 characters.",
+      "description": "Your new password must be at least 8 characters, with letters and numbers.",
       "submit": "Save password",
       "success": "Password updated."
     },
@@ -57,7 +57,7 @@
     "errors": {
       "invalidCredentials": "Incorrect email or password.",
       "emailNotConfirmed": "Email not confirmed yet. Open the link in your inbox.",
-      "weakPassword": "Password is too weak. Choose a longer one.",
+      "weakPassword": "Password is too weak. Use at least 8 characters with letters and numbers.",
       "samePassword": "The new password must differ from the old one.",
       "rateLimited": "Too many attempts. Please try again in a few minutes.",
       "linkInvalid": "The link is invalid or has expired. Please try again.",
@@ -69,6 +69,7 @@
     "email": "Invalid email address.",
     "passwordMin": "Password must be at least 8 characters.",
     "passwordMax": "Password must be at most 72 characters.",
+    "passwordLettersDigits": "Password must contain at least one letter (a–z) and one number.",
     "passwordMismatch": "Passwords do not match.",
     "level_mismatch": "Level does not match the language."
   },
