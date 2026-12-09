@@ -37,6 +37,12 @@ decode the 3D models. Preview deployments also allow the Vercel toolbar (`vercel
 New external service in the browser (analytics, CAPTCHA, a CDN)? Add its origin to
 `fullDirectives()` first, or the enforced policy will block it.
 
+`eval` and `new Function` are blocked in production. Zod 4 compiles a fast object parser with
+`new Function`; `instrumentation-client.ts` sets `z.config({ jitless: true })` in the browser
+so it never tries (found on production 2026-12-09: four reports per word-popup open). The
+dev server allows `eval` (React needs it there), so E2E cannot catch this kind of problem:
+after adding a library that compiles code at runtime, check the production console.
+
 ## 2. Long caching for 3D models and garden pictures
 
 Files in `public/garden3d`, `public/garden` and the `.glb` models in `public/mascot` are sent
