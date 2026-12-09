@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/assets/asset-url";
 import { GAME } from "@/lib/game/config";
 
 import { BUSH_SPECIES, isBlooming, type TreeGrowth, type TreeSpecies } from "./growth";
@@ -103,7 +104,7 @@ export function petModelId(id: PetId): string | null {
 }
 
 export function modelUrl(id: string): string {
-  return `/garden3d/${id}.glb`;
+  return assetPath(`/garden3d/${id}.glb`);
 }
 
 /** Every model file the garden may load, for the asset check test. */

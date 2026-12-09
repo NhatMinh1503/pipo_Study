@@ -1460,11 +1460,12 @@ export type Database = {
       }
       is_battle_player: { Args: { p_battle_id: string }; Returns: boolean }
       is_moderator: { Args: never; Returns: boolean }
-      join_battle: {
+      join_battle_as: {
         Args: {
           p_language: Database["public"]["Enums"]["learning_language"]
           p_level: Database["public"]["Enums"]["proficiency_level"]
           p_sentences: string[]
+          p_user_id: string
         }
         Returns: string
       }

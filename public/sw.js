@@ -3,8 +3,14 @@
 // offline: their pages are cached network-first, and the build's static assets cache-first.
 // Everything else goes to the network and falls back to /offline. Bump VERSION to drop old
 // caches after changing this file.
-const VERSION = "v3";
+const VERSION = "v4";
 const STATIC_CACHE = `pipo-static-${VERSION}`;
+// Models and pictures (~20 MB): not tied to VERSION, so a new service worker keeps them
+const ASSET_CACHE = "pipo-assets";
+// URLs with a content hash (?v=, lib/assets/asset-url.ts): one download per file version
+const VERSIONED_ASSET = /^\/(garden3d|garden|mascot)\//;
+// Pomodoro art has no hash: show the stored picture at once, refresh it in the background
+const REFRESHED_ASSET = /^\/pomodoro\//;
 // Must match PAGE_CACHE in lib/pwa/constants.ts (cleared on the login page)
 const PAGE_CACHE = "pipo-pages";
 const OFFLINE_URL = "/offline";
@@ -48,6 +54,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (VERSIONED_ASSET.test(url.pathname) && url.searchParams.has("v")) {
+    event.respondWith(cacheVersionedAsset(request, url));
+    return;
+  }
+
+  if (REFRESHED_ASSET.test(url.pathname)) {
+    event.respondWith(staleWhileRevalidate(event, request));
+    return;
+  }
+
   if (request.mode === "navigate") {
     const cacheable =
       OFFLINE_PAGES.some((page) => url.pathname === page || url.pathname.startsWith(`${page}/`)) ||
@@ -63,6 +79,35 @@ async function cacheFirst(request) {
   // Hashed file names never change content, so they are safe to keep forever
   if (response.ok) (await caches.open(STATIC_CACHE)).put(request, response.clone());
   return response;
+}
+
+async function cacheVersionedAsset(request, url) {
+  const cache = await caches.open(ASSET_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  // Only a full 200 can be stored (a 206 range reply would make cache.put throw)
+  if (response.status === 200) {
+    await cache.put(request, response.clone());
+    // The same file under an older hash is dead weight now
+    for (const key of await cache.keys()) {
+      const stored = new URL(key.url);
+      if (stored.pathname === url.pathname && stored.search !== url.search) await cache.delete(key);
+    }
+  }
+  return response;
+}
+
+async function staleWhileRevalidate(event, request) {
+  const cache = await caches.open(ASSET_CACHE);
+  const cached = await cache.match(request);
+  const refresh = fetch(request).then(async (response) => {
+    if (response.status === 200) await cache.put(request, response.clone());
+    return response;
+  });
+  if (!cached) return refresh;
+  event.waitUntil(refresh.catch(() => undefined));
+  return cached;
 }
 
 async function networkFirstPage(request) {

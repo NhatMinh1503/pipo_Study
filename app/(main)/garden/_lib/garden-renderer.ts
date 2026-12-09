@@ -32,6 +32,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 
 import { MASCOT_OFF } from "@/components/mascot/mascot-flag";
 import { sampleWithoutMipmaps } from "@/components/mascot/texture-seams";
+import { assetPath } from "@/lib/assets/asset-url";
 import { assetUrl, gardenAsset } from "@/lib/garden/assets";
 import { SCENE } from "@/lib/garden/config";
 import {
@@ -126,7 +127,7 @@ const OCCLUDING_ALPHA = 0.45;
 const BOB_HEIGHT = 3;
 const BOB_SPEED = 0.6;
 /** Painted backdrop behind the island (made with Gemini from the concept art). */
-const BACKDROP_URL = "/garden3d/backdrop.webp";
+const BACKDROP_URL = assetPath("/garden3d/backdrop.webp");
 /** Radians the island turns per px dragged sideways. */
 const DRAG_TURN = 0.008;
 /** A press that moves less than this (px) is a tap, not a drag. */
