@@ -1,7 +1,8 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { PET_IDS } from "@/lib/garden/pets";
 
@@ -88,11 +89,45 @@ describe("companion pets", () => {
     ]);
   });
 
-  it("ships a model for every rigged companion", () => {
+  it("ships a full and a compact (1024 px) model for every rigged companion", () => {
     for (const id of COMPANION_IDS) {
       const companion = COMPANIONS[id];
       if (companion.kind !== "rigged") continue;
       expect(existsSync(join(process.cwd(), "public", companion.url)), id).toBe(true);
+      expect(existsSync(join(process.cwd(), "public", companion.compactUrl)), id).toBe(true);
+      expect(companion.compactUrl, id).not.toBe(companion.url);
     }
   });
+
+  it("keeps the compact model in step with the full one (same clips and skeleton)", () => {
+    for (const id of COMPANION_IDS) {
+      const companion = COMPANIONS[id];
+      if (companion.kind !== "rigged") continue;
+      const full = glbSummary(companion.url);
+      const compact = glbSummary(companion.compactUrl);
+      expect(full.clips.length, id).toBeGreaterThan(0);
+      expect(
+        compact,
+        `${id}: regenerate ${companion.compactUrl} (lib/mascot/companions.ts)`,
+      ).toEqual(full);
+    }
+  });
+});
+
+/** Clip names and joint count from a .glb's JSON chunk: enough to spot a stale compact copy. */
+function glbSummary(url: string): { clips: string[]; joints: number[] } {
+  const bytes = readFileSync(join(process.cwd(), "public", url));
+  // 12-byte header, then the first chunk: length, type "JSON", data
+  const length = bytes.readUInt32LE(12);
+  const json: unknown = JSON.parse(bytes.subarray(20, 20 + length).toString("utf8"));
+  const parsed = gltfShape.parse(json);
+  return {
+    clips: parsed.animations.map((clip) => clip.name).sort(),
+    joints: parsed.skins.map((skin) => skin.joints.length),
+  };
+}
+
+const gltfShape = z.object({
+  animations: z.array(z.object({ name: z.string() })).default([]),
+  skins: z.array(z.object({ joints: z.array(z.number()) })).default([]),
 });

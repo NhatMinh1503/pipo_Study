@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
 import type { CompanionId } from "@/lib/mascot/companions";
+import { mascotLoadPlan } from "@/lib/mascot/load-plan";
 import {
   DEFAULT_DURATIONS,
   initialMascot,
@@ -15,12 +16,35 @@ import {
 } from "@/lib/mascot/mascot-machine";
 import { useMascotStore } from "@/lib/stores/mascot";
 
+import { readDeviceHints } from "./device-hints";
 import type { MascotScene } from "./mascot-scene";
 
 /** Wait for the page to settle before downloading three.js and the model. */
 const START_DELAY_MS = 1200;
+/** …then for an idle moment, but start anyway if the browser never reports one. */
+const IDLE_TIMEOUT_MS = 4000;
 /** Under reduced motion there is no frame loop; the bubble still needs to time out. */
 const STILL_TICK_MS = 250;
+
+/**
+ * Runs `start` once the page has settled and the main thread is idle, so the mascot never
+ * competes with the page itself for the network or the CPU. Returns a cancel function.
+ */
+function whenPageIsIdle(start: () => void): () => void {
+  let idle: number | null = null;
+  const timer = window.setTimeout(() => {
+    // Safari only gained requestIdleCallback recently
+    if ("requestIdleCallback" in window) {
+      idle = window.requestIdleCallback(start, { timeout: IDLE_TIMEOUT_MS });
+    } else {
+      start();
+    }
+  }, START_DELAY_MS);
+  return () => {
+    window.clearTimeout(timer);
+    if (idle !== null) window.cancelIdleCallback(idle);
+  };
+}
 
 export function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -70,7 +94,12 @@ export function useCompanionMascot(
       apply(stepMascot(current, dt, durationsRef.current, Math.random, reducedRef.current));
     };
 
-    const timeout = window.setTimeout(() => {
+    const cancelStart = whenPageIsIdle(() => {
+      // Save-Data or 2G: the corner stays empty (lib/mascot/load-plan.ts)
+      if (mascotLoadPlan(readDeviceHints()) === "skip") {
+        setStatus("failed");
+        return;
+      }
       void import("./mascot-scene")
         .then(({ createMascotScene }) =>
           createMascotScene(element, {
@@ -96,11 +125,11 @@ export function useCompanionMascot(
           // No WebGL or the model failed to load: the mascot simply does not appear
           if (!cancelled) setStatus("failed");
         });
-    }, START_DELAY_MS);
+    });
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timeout);
+      cancelStart();
       window.clearInterval(still);
       sceneRef.current?.dispose();
       sceneRef.current = null;
