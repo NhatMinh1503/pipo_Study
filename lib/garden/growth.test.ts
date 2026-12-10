@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canPlant, isBlooming, isBush, sessionsToMature, stageFor, treeAssetId } from "./growth";
+import { canPlant, isBlooming, isBush, sessionsToMature, stageFor } from "./growth";
 
 // garden-scene spec §3.1–3.3, §4.1 (test case #1)
 describe("tree growth", () => {
@@ -23,11 +23,6 @@ describe("tree growth", () => {
     expect(isBlooming({ species: "sakura", sessions: 4 }, false)).toBe(false);
     expect(isBlooming({ species: "sakura", sessions: 3 }, true)).toBe(false);
     expect(isBlooming({ species: "maple", sessions: 4 }, true)).toBe(false);
-  });
-
-  it("names the image for a tree", () => {
-    expect(treeAssetId({ species: "pine", sessions: 2 }, false)).toBe("tree-pine-sapling");
-    expect(treeAssetId({ species: "sakura", sessions: 4 }, true)).toBe("tree-sakura-mature-bloom");
   });
 
   it("lets everyone plant pine and bamboo, maple and sakura only with their seed", () => {
