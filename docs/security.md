@@ -45,9 +45,10 @@ after adding a library that compiles code at runtime, check the production conso
 
 ## 2. Long caching for 3D models and garden pictures
 
-Files in `public/garden3d`, `public/garden` and the `.glb` models in `public/mascot` are sent
-with `Cache-Control: public, max-age=31536000, immutable`, so a repeat visit loads the garden
-without asking the server about ~20 files.
+Models and pictures in `public/garden3d`, `public/garden` and the `.glb` models in
+`public/mascot` are sent with `Cache-Control: public, max-age=31536000, immutable` when their URL
+carries a content hash (`?v=`), so a repeat visit loads the garden without asking the server
+about ~20 files. The rules are `immutableAssetRules()` in `lib/security/headers.ts`.
 
 That is only safe because their URLs change with their content: `next.config.ts` hashes the
 files at build time and the app builds every URL with `assetPath()`
@@ -55,7 +56,11 @@ files at build time and the app builds every URL with `assetPath()`
 therefore reaches every browser on the next deploy. Rules:
 
 - Load files from these folders only through `assetPath()` (as `modelUrl`, `assetUrl` and
-  `COMPANIONS` do). A hard-coded URL would be cached for a year without a hash.
+  `COMPANIONS` do). A hard-coded URL has no hash, so it gets no long cache.
+- A rule source names file types, never a bare folder: in `/garden/:path*` the `*` also allows
+  zero segments, so it matched the /garden page, which browsers then kept for a year with the
+  scripts of an old deploy (added in #41, fixed in #56). The tests compile each rule with
+  Next's own route compiler and fail if a page such as `/garden` matches.
 - Never draw them with `next/image` (its cache does not see the hash). `mascot/shiba.png` is
   drawn with `next/image`, which is why only `.glb` files in `public/mascot` get the header.
 - `proxy.ts` skips `.glb` files like pictures: they need no session check.
