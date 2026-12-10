@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 import { cancelWaitingBattles, grantXp } from "./helpers/admin";
 import { createOnboardedUser } from "./helpers/auth";

@@ -25,15 +25,23 @@ project (HTTPS + Realtime WebSocket, avatars) and `blob:`/`data:` for three.js t
 (a nonce would force every page to render dynamically); `'wasm-unsafe-eval'` lets meshopt
 decode the 3D models. Preview deployments also allow the Vercel toolbar (`vercel.live`).
 
-1. **Now:** the safe part (`frame-ancestors`, `base-uri`, `object-src`, `form-action`) is
-   enforced; the full policy is sent as `Content-Security-Policy-Report-Only`.
-2. Check production: open DevTools → Console on each main page (dashboard, lesson translate +
-   word popup, review, garden, Pomodoro, battle, community, shop, settings with an avatar
-   upload). A forgotten source shows as `[Report Only] Refused to …`.
-3. When the console stays clean, set `enforceFullPolicy: true` in `next.config.ts`.
+1. **First (PR #41):** the safe part (`frame-ancestors`, `base-uri`, `object-src`,
+   `form-action`) was enforced and the full policy sent as `Content-Security-Policy-Report-Only`.
+2. **Then:** every E2E spec got a CSP guard (`e2e/fixtures.ts`): any `securitypolicyviolation`
+   the browser fires during a flow fails the test, Report-Only ones included. With the whole
+   suite green (sign-up, translate, dictionary, garden, Pomodoro, battle over Realtime…), the
+   full policy became enforced (`enforceFullPolicy: true`).
+3. If production ever shows a blocked request (DevTools → Console: `Refused to …`), add the
+   source to `fullDirectives()`; to roll back quickly, set `enforceFullPolicy: false`.
 
 New external service in the browser (analytics, CAPTCHA, a CDN)? Add its origin to
 `fullDirectives()` first, or the enforced policy will block it.
+
+`eval` and `new Function` are blocked in production. Zod 4 compiles a fast object parser with
+`new Function`; `instrumentation-client.ts` sets `z.config({ jitless: true })` in the browser
+so it never tries (found on production 2026-12-09: four reports per word-popup open). The
+dev server allows `eval` (React needs it there), so E2E cannot catch this kind of problem:
+after adding a library that compiles code at runtime, check the production console.
 
 ## 2. Long caching for 3D models and garden pictures
 
