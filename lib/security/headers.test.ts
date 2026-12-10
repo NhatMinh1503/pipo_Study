@@ -1,7 +1,9 @@
+import { buildCustomRoute } from "next/dist/lib/build-custom-route";
 import { describe, expect, it } from "vitest";
 
 import {
   contentSecurityPolicy,
+  immutableAssetRules,
   securityHeaders,
   serializePolicy,
   supabaseOrigins,
@@ -119,5 +121,40 @@ describe("serializePolicy", () => {
 
   it("returns an empty string for no directives", () => {
     expect(serializePolicy({})).toBe("");
+  });
+});
+
+describe("immutableAssetRules", () => {
+  // The same regex Next.js writes to routes-manifest.json, which Vercel and `next start` use
+  const matches = (pathname: string) =>
+    immutableAssetRules().some((rule) =>
+      new RegExp(buildCustomRoute("header", rule).regex).test(pathname),
+    );
+
+  it("never matches a page", () => {
+    for (const page of ["/", "/garden", "/garden/", "/garden3d", "/mascot", "/garden/plant"]) {
+      expect(matches(page), page).toBe(false);
+    }
+  });
+
+  it("matches the models and pictures loaded with a content hash", () => {
+    for (const file of [
+      "/garden/koi-a@2x.png",
+      "/garden3d/island.glb",
+      "/garden3d/backdrop.webp",
+      "/mascot/fox-1024.glb",
+    ]) {
+      expect(matches(file), file).toBe(true);
+    }
+  });
+
+  it("leaves the 2D mascot picture to next/image", () => {
+    expect(matches("/mascot/shiba.png")).toBe(false);
+  });
+
+  it("only applies to URLs that carry ?v", () => {
+    for (const rule of immutableAssetRules()) {
+      expect(rule.has).toEqual([{ type: "query", key: "v" }]);
+    }
   });
 });

@@ -7,7 +7,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 // Relative imports: next.config.ts does not resolve the "@/" alias
 import { VERSIONED_ASSET_DIRS } from "./lib/assets/asset-dirs";
-import { IMMUTABLE_CACHE, securityHeaders } from "./lib/security/headers";
+import { immutableAssetRules, securityHeaders } from "./lib/security/headers";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -70,14 +70,7 @@ const nextConfig: NextConfig = {
       enforceFullPolicy: true,
     });
     // In development a replaced model must show up on the next reload, so no long caching
-    const immutable = isDev
-      ? []
-      : [
-          { source: "/garden3d/:path*", headers: [IMMUTABLE_CACHE] },
-          { source: "/garden/:path*", headers: [IMMUTABLE_CACHE] },
-          // shiba.png next to the models is drawn through next/image, which has its own cache
-          { source: "/mascot/:file(.+\\.glb)", headers: [IMMUTABLE_CACHE] },
-        ];
+    const immutable = isDev ? [] : immutableAssetRules();
     return [{ source: "/:path*", headers: security }, ...immutable];
   },
   turbopack: {
