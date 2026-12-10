@@ -4,7 +4,6 @@
 import {
   AmbientLight,
   Box3,
-  Clock,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -19,10 +18,11 @@ import {
   Sprite,
   SpriteMaterial,
   TextureLoader,
+  Timer,
   Vector2,
   Vector3,
   WebGLRenderer,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   type Material,
   type Object3D,
   type Texture,
@@ -200,7 +200,8 @@ export async function createGardenRenderer(
   renderer.setPixelRatio(LITE ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.shadowMap.enabled = !LITE;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  // PCF shadows are soft since three r182; PCFSoftShadowMap was removed and only warned
+  renderer.shadowMap.type = PCFShadowMap;
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
   canvas.style.width = "100%";
@@ -820,11 +821,13 @@ export async function createGardenRenderer(
   canvas.addEventListener("pointermove", onMove);
 
   // --- Loop ----------------------------------------------------------------------------------
-  const clock = new Clock();
+  // Timer replaces Clock (deprecated in three r183). update() reads performance.now(), as
+  // Clock did, so the first frame (called directly below) and the rAF frames share one clock.
+  const timer = new Timer();
   let frame = 0;
   let sinceRender = Infinity;
   const loop = () => {
-    const dt = Math.min(clock.getDelta(), 0.1);
+    const dt = Math.min(timer.update().getDelta(), 0.1);
     update(dt);
     sinceRender += dt;
     if (!LITE || sinceRender >= LITE_FRAME_SECONDS) {
@@ -863,7 +866,8 @@ export async function createGardenRenderer(
   const onVisibility = () => {
     cancelAnimationFrame(frame);
     if (!document.hidden) {
-      clock.getDelta();
+      // Drop the time spent hidden so the scene does not jump ahead
+      timer.update();
       loop();
     }
   };
