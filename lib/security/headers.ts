@@ -130,3 +130,26 @@ export const IMMUTABLE_CACHE: Header = {
   key: "Cache-Control",
   value: "public, max-age=31536000, immutable",
 };
+
+/** One entry of next.config `headers()`. */
+export interface HeaderRule {
+  source: string;
+  has?: { type: "query"; key: string }[];
+  headers: Header[];
+}
+
+/**
+ * Year-long caching for the models and pictures loaded with a content hash (`?v=`, see
+ * lib/assets/asset-url.ts). Each source names file types instead of a whole folder: in
+ * `/garden/:path*` the `*` also allows zero segments, so the /garden page itself was kept
+ * in browsers for a year. Requiring `?v` keeps an unversioned URL revalidating.
+ */
+export function immutableAssetRules(): HeaderRule[] {
+  const hashed = [{ type: "query" as const, key: "v" }];
+  return [
+    { source: "/garden3d/:file(.+\\.(?:glb|webp))", has: hashed, headers: [IMMUTABLE_CACHE] },
+    { source: "/garden/:file(.+\\.png)", has: hashed, headers: [IMMUTABLE_CACHE] },
+    // shiba.png next to the models is drawn through next/image, which has its own cache
+    { source: "/mascot/:file(.+\\.glb)", has: hashed, headers: [IMMUTABLE_CACHE] },
+  ];
+}
